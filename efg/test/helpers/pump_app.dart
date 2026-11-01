@@ -6,6 +6,8 @@ import 'package:efg/features/home/data/home_repository_impl.dart';
 import 'package:efg/features/home/data/mock_home_repository.dart';
 import 'package:efg/features/tasks/data/mock_tasks_repository.dart';
 import 'package:efg/features/tasks/data/tasks_repository_impl.dart';
+import 'package:efg/features/teams/data/mock_teams_repository.dart';
+import 'package:efg/features/teams/data/teams_repository_impl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -40,6 +42,7 @@ Future<void> pumpApp(
         authRepositoryProvider.overrideWithValue(MockAuthRepository(latency: Duration.zero)),
         homeRepositoryProvider.overrideWithValue(MockHomeRepository(latency: Duration.zero)),
         tasksRepositoryProvider.overrideWithValue(MockTasksRepository(latency: Duration.zero)),
+        teamsRepositoryProvider.overrideWithValue(MockTeamsRepository(latency: Duration.zero)),
       ],
       child: const IueTechClubApp(),
     ),
