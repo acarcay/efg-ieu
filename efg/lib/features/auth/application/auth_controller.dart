@@ -1,0 +1,80 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/storage/storage_providers.dart';
+import '../data/auth_repository_impl.dart';
+import '../data/remember_me_storage.dart';
+import '../domain/auth_user.dart';
+
+enum AuthStatus { unknown, authenticated, unauthenticated }
+
+@immutable
+class AuthState {
+  const AuthState._(this.status, [this.user]);
+
+  const AuthState.unknown() : this._(AuthStatus.unknown);
+  const AuthState.unauthenticated() : this._(AuthStatus.unauthenticated);
+  const AuthState.authenticated(AuthUser user) : this._(AuthStatus.authenticated, user);
+
+  final AuthStatus status;
+  final AuthUser? user;
+
+  bool get isAuthenticated => status == AuthStatus.authenticated;
+}
+
+final authControllerProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);
+
+/// App-wide session state. Drives router redirects.
+class AuthController extends Notifier<AuthState> {
+  @override
+  AuthState build() {
+    Future.microtask(_restoreSession);
+    return const AuthState.unknown();
+  }
+
+  /// Restores the session on cold start if "Beni hatırla" was enabled.
+  Future<void> _restoreSession() async {
+    final tokens = ref.read(tokenStorageProvider);
+    try {
+      final remember = await ref.read(rememberMeStorageProvider).isEnabled();
+      final token = await tokens.readAccessToken();
+
+      if (!remember || token == null) {
+        await tokens.clear();
+        if (ref.mounted) state = const AuthState.unauthenticated();
+        return;
+      }
+
+      final user = await ref.read(authRepositoryProvider).fetchCurrentUser();
+      if (ref.mounted) state = AuthState.authenticated(user);
+    } catch (_) {
+      await tokens.clear();
+      if (ref.mounted) state = const AuthState.unauthenticated();
+    }
+  }
+
+  /// Persists a freshly obtained session.
+  Future<void> setSession(AuthSession session) async {
+    await ref.read(tokenStorageProvider).saveTokens(
+          accessToken: session.accessToken,
+          refreshToken: session.refreshToken,
+        );
+    state = AuthState.authenticated(session.user);
+  }
+
+  Future<void> signOut() async {
+    try {
+      await ref.read(authRepositoryProvider).signOut();
+    } catch (_) {
+      // Logging out locally must succeed even if the server call fails.
+    }
+    await ref.read(tokenStorageProvider).clear();
+    state = const AuthState.unauthenticated();
+  }
+
+  /// Called by the network layer when the server returns 401.
+  void onSessionExpired() {
+    if (state.isAuthenticated) state = const AuthState.unauthenticated();
+  }
+}
+
