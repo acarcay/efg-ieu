@@ -232,6 +232,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         key: const Key('tasks_fab'),
+        heroTag: 'tasks_fab_hero',
         tooltip: 'Yeni Görev Ekle',
         onPressed: _openCreateTaskSheet,
         child: const Icon(Icons.add, size: 28),

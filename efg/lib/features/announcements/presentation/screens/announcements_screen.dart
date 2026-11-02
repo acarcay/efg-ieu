@@ -116,6 +116,7 @@ class AnnouncementsScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         key: const Key('announcements_fab'),
+        heroTag: 'announcements_fab_hero',
         tooltip: 'Yeni Duyuru Yayınla',
         onPressed: () => _openCreateAnnouncementSheet(context),
         child: const Icon(Icons.add, size: 28),
