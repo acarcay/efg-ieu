@@ -97,6 +97,12 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         ),
         actions: [
           IconButton(
+            key: const Key('tasks_calendar_button'),
+            tooltip: AppStrings.calendar,
+            icon: const Icon(LucideIcons.calendar),
+            onPressed: () => context.push(AppRoutes.calendar),
+          ),
+          IconButton(
             key: const Key('tasks_search_toggle'),
             tooltip: _isSearching ? 'Aramayı kapat' : 'Görev ara',
             icon: Icon(_isSearching ? LucideIcons.x : LucideIcons.search),
