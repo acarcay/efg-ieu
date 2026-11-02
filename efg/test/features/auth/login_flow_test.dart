@@ -70,7 +70,9 @@ void main() {
 
     await tester.tap(navLabel('Profil'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Çıkış Yap'));
+    await tester.tap(find.byKey(const Key('profile_menu_logout')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('logout_confirm_button')));
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsNothing);

@@ -72,6 +72,13 @@ class AuthController extends Notifier<AuthState> {
     state = const AuthState.unauthenticated();
   }
 
+  /// Updates the current authenticated user's profile fields locally.
+  void updateUser(AuthUser updatedUser) {
+    if (state.isAuthenticated) {
+      state = AuthState.authenticated(updatedUser);
+    }
+  }
+
   /// Called by the network layer when the server returns 401.
   void onSessionExpired() {
     if (state.isAuthenticated) state = const AuthState.unauthenticated();
