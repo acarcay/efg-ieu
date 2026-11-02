@@ -8,6 +8,8 @@ import 'package:efg/features/calendar/data/calendar_repository_impl.dart';
 import 'package:efg/features/calendar/data/mock_calendar_repository.dart';
 import 'package:efg/features/home/data/home_repository_impl.dart';
 import 'package:efg/features/home/data/mock_home_repository.dart';
+import 'package:efg/features/notifications/data/mock_notifications_repository.dart';
+import 'package:efg/features/notifications/data/notifications_repository_impl.dart';
 import 'package:efg/features/tasks/data/mock_tasks_repository.dart';
 import 'package:efg/features/tasks/data/tasks_repository_impl.dart';
 import 'package:efg/features/teams/data/mock_teams_repository.dart';
@@ -49,6 +51,7 @@ Future<void> pumpApp(
         teamsRepositoryProvider.overrideWithValue(MockTeamsRepository(latency: Duration.zero)),
         calendarRepositoryProvider.overrideWithValue(MockCalendarRepository(latency: Duration.zero)),
         announcementsRepositoryProvider.overrideWithValue(MockAnnouncementsRepository(latency: Duration.zero)),
+        notificationsRepositoryProvider.overrideWithValue(MockNotificationsRepository(latency: Duration.zero)),
       ],
       child: const IueTechClubApp(),
     ),
