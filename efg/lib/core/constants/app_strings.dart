@@ -18,10 +18,9 @@ abstract final class AppStrings {
   static const String notifications = 'Bildirimler';
 
   // Errors
-  static const String errorGeneric =
-      'Bir şeyler ters gitti. Lütfen tekrar deneyin.';
+  static const String errorGeneric = 'Bir şeyler ters gitti. Lütfen tekrar deneyin.';
   static const String errorNetwork = 'İnternet bağlantınızı kontrol edin.';
   static const String errorTimeout = 'İstek zaman aşımına uğradı.';
-  static const String errorUnauthorized =
-      'Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.';
+  static const String errorUnauthorized = 'Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.';
 }
+
