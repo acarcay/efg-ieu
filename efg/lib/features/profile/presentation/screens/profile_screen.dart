@@ -29,7 +29,8 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authControllerProvider).user ?? MockAuthRepository.demoUser;
+    final user =
+        ref.watch(authControllerProvider).user ?? MockAuthRepository.demoUser;
     final stats = ref.watch(userProfileStatsProvider);
     final themeMode = ref.watch(themeModeProvider);
     final themeLabel = themeMode == ThemeMode.dark ? 'Koyu' : 'Açık';
@@ -167,7 +168,10 @@ class ProfileScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirmDeleteAccount(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -217,7 +221,8 @@ class ProfileScreen extends ConsumerWidget {
           padding: EdgeInsets.only(
             left: AppSpacing.lg,
             right: AppSpacing.lg,
-            bottom: MediaQuery.of(sheetContext).viewInsets.bottom + AppSpacing.xl,
+            bottom:
+                MediaQuery.of(sheetContext).viewInsets.bottom + AppSpacing.xl,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -262,7 +267,9 @@ class ProfileScreen extends ConsumerWidget {
                   final nextName = nameController.text.trim();
                   final nextRole = roleController.text.trim();
                   if (nextName.isNotEmpty) {
-                    ref.read(authControllerProvider.notifier).updateUser(
+                    ref
+                        .read(authControllerProvider.notifier)
+                        .updateUser(
                           user.copyWith(
                             fullName: nextName,
                             title: nextRole.isEmpty ? user.title : nextRole,
@@ -287,7 +294,9 @@ class ProfileScreen extends ConsumerWidget {
         return Consumer(
           builder: (context, ref, _) {
             final prefs = ref.watch(notificationPreferencesProvider);
-            final controller = ref.read(notificationPreferencesProvider.notifier);
+            final controller = ref.read(
+              notificationPreferencesProvider.notifier,
+            );
 
             return Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -310,27 +319,26 @@ class ProfileScreen extends ConsumerWidget {
                     title: const Text('Görev Atamaları'),
                     subtitle: const Text('Yeni görev atandığında bildirim al'),
                     value: prefs.taskAssignments,
-                    onChanged: (v) => controller.update(
-                      prefs.copyWith(taskAssignments: v),
-                    ),
+                    onChanged: (v) =>
+                        controller.update(prefs.copyWith(taskAssignments: v)),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Teslim Tarihi Hatırlatıcıları'),
-                    subtitle: const Text('Yaklaşan görevler için hatırlatma al'),
-                    value: prefs.dueDateReminders,
-                    onChanged: (v) => controller.update(
-                      prefs.copyWith(dueDateReminders: v),
+                    subtitle: const Text(
+                      'Yaklaşan görevler için hatırlatma al',
                     ),
+                    value: prefs.dueDateReminders,
+                    onChanged: (v) =>
+                        controller.update(prefs.copyWith(dueDateReminders: v)),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Kulüp Duyuruları'),
                     subtitle: const Text('Önemli ve genel duyuruları kaçırma'),
                     value: prefs.clubAnnouncements,
-                    onChanged: (v) => controller.update(
-                      prefs.copyWith(clubAnnouncements: v),
-                    ),
+                    onChanged: (v) =>
+                        controller.update(prefs.copyWith(clubAnnouncements: v)),
                   ),
                 ],
               ),
@@ -367,26 +375,42 @@ class ProfileScreen extends ConsumerWidget {
                   ListTile(
                     key: const Key('appearance_option_light'),
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(LucideIcons.sun, color: AppColors.medium),
+                    leading: const Icon(
+                      LucideIcons.sun,
+                      color: AppColors.medium,
+                    ),
                     title: const Text('Açık'),
                     trailing: current == ThemeMode.light
-                        ? const Icon(LucideIcons.check, color: AppColors.primary)
+                        ? const Icon(
+                            LucideIcons.check,
+                            color: AppColors.primary,
+                          )
                         : null,
                     onTap: () {
-                      ref.read(themeModeProvider.notifier).setMode(ThemeMode.light);
+                      ref
+                          .read(themeModeProvider.notifier)
+                          .setMode(ThemeMode.light);
                       Navigator.of(sheetContext).pop();
                     },
                   ),
                   ListTile(
                     key: const Key('appearance_option_dark'),
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(LucideIcons.moon, color: AppColors.primaryDark),
+                    leading: const Icon(
+                      LucideIcons.moon,
+                      color: AppColors.primaryDark,
+                    ),
                     title: const Text('Koyu'),
                     trailing: current == ThemeMode.dark
-                        ? const Icon(LucideIcons.check, color: AppColors.primary)
+                        ? const Icon(
+                            LucideIcons.check,
+                            color: AppColors.primary,
+                          )
                         : null,
                     onTap: () {
-                      ref.read(themeModeProvider.notifier).setMode(ThemeMode.dark);
+                      ref
+                          .read(themeModeProvider.notifier)
+                          .setMode(ThemeMode.dark);
                       Navigator.of(sheetContext).pop();
                     },
                   ),
@@ -439,10 +463,7 @@ class ProfileScreen extends ConsumerWidget {
 }
 
 class _ProfileGradientHeader extends StatelessWidget {
-  const _ProfileGradientHeader({
-    required this.user,
-    required this.onEditTap,
-  });
+  const _ProfileGradientHeader({required this.user, required this.onEditTap});
 
   final AuthUser user;
   final VoidCallback onEditTap;
@@ -460,14 +481,9 @@ class _ProfileGradientHeader extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF1E60F3),
-            Color(0xFF0D3BB8),
-          ],
+          colors: [Color(0xFF1E60F3), Color(0xFF0D3BB8)],
         ),
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(28),
-        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
       ),
       child: SafeArea(
         bottom: false,
@@ -535,7 +551,11 @@ class _ProfileGradientHeader extends StatelessWidget {
                   shape: const StadiumBorder(),
                 ),
                 onPressed: onEditTap,
-                icon: const Icon(LucideIcons.pencil, size: 15, color: Colors.white),
+                icon: const Icon(
+                  LucideIcons.pencil,
+                  size: 15,
+                  color: Colors.white,
+                ),
                 label: Text(
                   'Düzenle',
                   style: textTheme.labelLarge?.copyWith(
@@ -594,7 +614,11 @@ class _FloatingStatsCard extends StatelessWidget {
                 valueColor: AppColors.primary,
               ),
             ),
-            const VerticalDivider(width: 1, thickness: 1, color: AppColors.divider),
+            const VerticalDivider(
+              width: 1,
+              thickness: 1,
+              color: AppColors.divider,
+            ),
             Expanded(
               child: _StatColumn(
                 value: '${stats.completedTasks}',
@@ -602,7 +626,11 @@ class _FloatingStatsCard extends StatelessWidget {
                 valueColor: AppColors.low,
               ),
             ),
-            const VerticalDivider(width: 1, thickness: 1, color: AppColors.divider),
+            const VerticalDivider(
+              width: 1,
+              thickness: 1,
+              color: AppColors.divider,
+            ),
             Expanded(
               child: _StatColumn(
                 value: '${stats.teamsCount}',
@@ -610,7 +638,11 @@ class _FloatingStatsCard extends StatelessWidget {
                 valueColor: TeamCategory.humanResources.color.foreground,
               ),
             ),
-            const VerticalDivider(width: 1, thickness: 1, color: AppColors.divider),
+            const VerticalDivider(
+              width: 1,
+              thickness: 1,
+              color: AppColors.divider,
+            ),
             Expanded(
               child: _StatColumn(
                 value: stats.tenureLabel,

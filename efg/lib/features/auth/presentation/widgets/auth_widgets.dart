@@ -81,7 +81,7 @@ class CampusBanner extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: [0, 0.55, 1],
+                  stops: [0, 0.78, 1],
                   colors: [Color(0x00F8FAFC), Color(0x00F8FAFC), AppColors.background],
                 ),
               ),
