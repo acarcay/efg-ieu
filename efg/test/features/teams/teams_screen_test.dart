@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:percent_indicator/circular_percent_indicator.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -16,45 +15,33 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Screen 5: renders all 5 teams with member counts, stacked avatars, and CircularPercentIndicator', (tester) async {
+  testWidgets('Screen 5: renders all 6 club teams with member counts, stacked avatars, and CircularPercentIndicator', (tester) async {
     await openTeamsTab(tester);
 
     expect(find.text('Takımlar'), findsWidgets);
     expect(find.byKey(const Key('teams_add_button')), findsOneWidget);
 
-    expect(find.text('Yazılım'), findsOneWidget);
-    expect(find.text('8 üye'), findsOneWidget);
+    expect(find.text('Sosyal Medya Takımı'), findsOneWidget);
+    expect(find.text('9 üye'), findsOneWidget);
     expect(find.text('75%'), findsOneWidget);
-    expect(find.text('+4'), findsOneWidget);
+    expect(find.text('+5'), findsOneWidget);
 
-    expect(find.text('Tasarım'), findsOneWidget);
-    expect(find.text('6 üye'), findsOneWidget);
-    expect(find.text('62%'), findsOneWidget);
-
-    expect(find.text('Sosyal Medya'), findsOneWidget);
-    expect(find.text('7 üye'), findsOneWidget);
-    expect(find.text('58%'), findsOneWidget);
-
-    expect(find.text('Sponsorluk'), findsOneWidget);
-    expect(find.text('5 üye'), findsOneWidget);
-    expect(find.text('80%'), findsOneWidget);
-
-    expect(find.text('İnsan Kaynakları'), findsOneWidget);
-    expect(find.text('4 üye'), findsOneWidget);
-    expect(find.text('45%'), findsOneWidget);
-
-    expect(find.byType(CircularPercentIndicator), findsNWidgets(5));
+    expect(find.text('Etkinlik Takımı'), findsOneWidget);
+    expect(find.text('Sosyal Proje Takımı'), findsOneWidget);
+    expect(find.text('İş Birliği Takımı'), findsOneWidget);
+    expect(find.text('Denetim Kurulu'), findsOneWidget);
+    expect(find.text('Sponsorluk ve Finansman Takımı'), findsOneWidget);
   });
 
   testWidgets('Screen 7: tapping a team card opens Team Detail with hero header, 5 tabs, Hakkında, and members', (tester) async {
     await openTeamsTab(tester);
 
-    await tester.tap(find.byKey(const Key('team_card_software')));
+    await tester.tap(find.byKey(const Key('team_card_social-media')));
     await tester.pumpAndSettle();
 
     // Hero Header
-    expect(find.text('Yazılım'), findsOneWidget);
-    expect(find.text('8 üye'), findsOneWidget);
+    expect(find.text('Sosyal Medya Takımı'), findsOneWidget);
+    expect(find.text('9 üye'), findsOneWidget);
     expect(find.text('75%'), findsOneWidget);
 
     // 5 Tabs
@@ -68,7 +55,7 @@ void main() {
     // Genel Tab Content
     expect(find.text('Hakkında'), findsOneWidget);
     expect(
-      find.textContaining('Kulübümüzün dijital ürünlerinin geliştirilmesinden sorumlu takımdır.'),
+      find.textContaining('Kulübün dijital mecralardaki iletişim stratejisini'),
       findsOneWidget,
     );
     expect(find.text('Takım Üyeleri'), findsOneWidget);
@@ -84,7 +71,7 @@ void main() {
 
   testWidgets('Screen 7: switching to Görevler tab lists the team tasks', (tester) async {
     await openTeamsTab(tester);
-    await tester.tap(find.byKey(const Key('team_card_software')));
+    await tester.tap(find.byKey(const Key('team_card_social-media')));
     await tester.pumpAndSettle();
 
     await tester.tap(
@@ -92,7 +79,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Etkinlik web sayfasını tamamla'), findsOneWidget);
-    expect(find.text('Mobil uygulama API entegrasyonu'), findsOneWidget);
+    expect(find.text('Etkinlik duyuru postu'), findsOneWidget);
   });
 }

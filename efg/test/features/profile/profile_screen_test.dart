@@ -63,6 +63,9 @@ void main() {
 
     expect(find.byKey(const Key('profile_menu_logout')), findsOneWidget);
     expect(find.text('Çıkış Yap'), findsOneWidget);
+
+    expect(find.byKey(const Key('profile_menu_delete_account')), findsOneWidget);
+    expect(find.text('Hesabı Sil'), findsOneWidget);
   });
 
   testWidgets('tapping Görünüm allows switching between Açık and Koyu mode',
@@ -103,6 +106,35 @@ void main() {
     await tester.tap(find.byKey(const Key('profile_menu_logout')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('logout_confirm_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('login_submit')), findsOneWidget);
+    expect(await const FlutterSecureStorage().read(key: 'access_token'), isNull);
+  });
+
+  testWidgets('tapping Hesabı Sil opens confirmation dialog and deletes session on confirm',
+      (tester) async {
+    await openProfileTab(tester);
+
+    await tester.tap(find.byKey(const Key('profile_menu_delete_account')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Hesabınızı ve kulüp profil verilerinizi kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.',
+      ),
+      findsOneWidget,
+    );
+
+    // Cancel keeps user on Profile
+    await tester.tap(find.byKey(const Key('delete_account_cancel_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile_gradient_header')), findsOneWidget);
+
+    // Confirm deletes account and clears stored credentials
+    await tester.tap(find.byKey(const Key('profile_menu_delete_account')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('delete_account_confirm_button')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('login_submit')), findsOneWidget);

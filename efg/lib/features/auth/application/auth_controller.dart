@@ -24,6 +24,13 @@ class AuthState {
 
 final authControllerProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);
 
+/// True when the signed-in user holds a management role:
+/// Başkan, Başkan Yardımcısı, Genel Sekreter, or Takım Başkanı.
+final canManageClubProvider = Provider<bool>((ref) {
+  final user = ref.watch(authControllerProvider).user;
+  return user?.canManageClub ?? false;
+});
+
 /// App-wide session state. Drives router redirects.
 class AuthController extends Notifier<AuthState> {
   @override
@@ -69,6 +76,18 @@ class AuthController extends Notifier<AuthState> {
       // Logging out locally must succeed even if the server call fails.
     }
     await ref.read(tokenStorageProvider).clear();
+    state = const AuthState.unauthenticated();
+  }
+
+  /// Permanently deletes the current user's account and clears local credentials.
+  Future<void> deleteAccount() async {
+    try {
+      await ref.read(authRepositoryProvider).deleteAccount();
+    } catch (_) {
+      // Ensure local session cleanup completes even if network cleanup partially fails.
+    }
+    await ref.read(tokenStorageProvider).clear();
+    await ref.read(rememberMeStorageProvider).save(remember: false, email: '');
     state = const AuthState.unauthenticated();
   }
 

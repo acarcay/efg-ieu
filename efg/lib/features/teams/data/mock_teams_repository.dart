@@ -46,53 +46,63 @@ class MockTeamsRepository implements TeamsRepository {
 
   List<ClubTeam> _seed() => const [
         ClubTeam(
-          id: 'software',
-          name: 'Yazılım',
-          category: TeamCategory.software,
-          memberCount: 8,
+          id: 'social-media',
+          name: 'Sosyal Medya Takımı',
+          category: TeamCategory.socialMedia,
+          memberCount: 9,
           progressPercent: 75,
           description:
-              'Kulübümüzün dijital ürünlerinin geliştirilmesinden sorumlu takımdır. Web, mobil, yapay zeka ve teknik altyapı projelerini yürütür.',
+              'Kulübün dijital mecralardaki iletişim stratejisini, içerik takvimini, görsel paylaşımlarını ve topluluk etkileşimini yönetir.',
           members: _defaultMembers,
         ),
         ClubTeam(
-          id: 'design',
-          name: 'Tasarım',
-          category: TeamCategory.design,
-          memberCount: 6,
+          id: 'events',
+          name: 'Etkinlik Takımı',
+          category: TeamCategory.events,
+          memberCount: 8,
+          progressPercent: 68,
+          description:
+              'Kulüp içi ve kampüs genelindeki zirve, söyleşi, atölye ve sosyal organizasyonların uçtan uca planlanmasını yürütür.',
+          members: _defaultMembers,
+        ),
+        ClubTeam(
+          id: 'social-projects',
+          name: 'Sosyal Proje Takımı',
+          category: TeamCategory.socialProjects,
+          memberCount: 8,
           progressPercent: 62,
           description:
-              'Kulüp etkinliklerinin görsel kimliğini, UI/UX arayüzlerini ve sosyal medya grafik tasarımlarını oluşturan yaratıcı ekiptir.',
+              'Toplumsal fayda odaklı sosyal sorumluluk projelerini, saha çalışmalarını ve sürdürülebilir farkındalık kampanyalarını geliştirir.',
           members: _defaultMembers,
         ),
         ClubTeam(
-          id: 'social-media',
-          name: 'Sosyal Medya',
-          category: TeamCategory.socialMedia,
-          memberCount: 7,
-          progressPercent: 58,
+          id: 'partnerships',
+          name: 'İş Birliği Takımı',
+          category: TeamCategory.partnerships,
+          memberCount: 8,
+          progressPercent: 70,
           description:
-              'Kulübün dijital mecralardaki iletişim stratejisini, içerik takvimini ve topluluk etkileşimini yönetir.',
+              'Diğer öğrenci toplulukları, kurumlar ve üniversite paydaşlarıyla ortak projeler ve stratejik iş birlikleri kurar.',
+          members: _defaultMembers,
+        ),
+        ClubTeam(
+          id: 'audit-board',
+          name: 'Denetim Kurulu',
+          category: TeamCategory.auditBoard,
+          memberCount: 7,
+          progressPercent: 85,
+          description:
+              'Kulüp faaliyetlerinin tüzüğe uygunluğunu, süreç şeffaflığını ve takım içi koordinasyon standartlarını denetler.',
           members: _defaultMembers,
         ),
         ClubTeam(
           id: 'sponsorship',
-          name: 'Sponsorluk',
+          name: 'Sponsorluk ve Finansman Takımı',
           category: TeamCategory.sponsorship,
-          memberCount: 5,
+          memberCount: 8,
           progressPercent: 80,
           description:
-              'Etkinlik ve projeler için kurumsal iş birlikleri, sponsorluk dosyaları ve dış paydaş ilişkilerini koordine eder.',
-          members: _defaultMembers,
-        ),
-        ClubTeam(
-          id: 'hr',
-          name: 'İnsan Kaynakları',
-          category: TeamCategory.humanResources,
-          memberCount: 4,
-          progressPercent: 45,
-          description:
-              'Üye alım süreçleri, kulüp içi motivasyon etkinlikleri ve takım içi geri bildirim kültürünü takip eder.',
+              'Etkinlik ve projeler için kurumsal sponsorluk dosyalarını, bütçe planlamasını ve finansman ilişkilerini koordine eder.',
           members: _defaultMembers,
         ),
       ];

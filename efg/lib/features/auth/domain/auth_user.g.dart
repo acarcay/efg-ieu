@@ -12,6 +12,7 @@ _AuthUser _$AuthUserFromJson(Map<String, dynamic> json) => _AuthUser(
   fullName: json['fullName'] as String,
   avatarUrl: json['avatarUrl'] as String?,
   title: json['title'] as String?,
+  role: json['role'] as String?,
 );
 
 Map<String, dynamic> _$AuthUserToJson(_AuthUser instance) => <String, dynamic>{
@@ -20,6 +21,7 @@ Map<String, dynamic> _$AuthUserToJson(_AuthUser instance) => <String, dynamic>{
   'fullName': instance.fullName,
   'avatarUrl': instance.avatarUrl,
   'title': instance.title,
+  'role': instance.role,
 };
 
 _AuthSession _$AuthSessionFromJson(Map<String, dynamic> json) => _AuthSession(

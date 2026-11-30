@@ -7,7 +7,7 @@ import '../data/remember_me_storage.dart';
 import 'auth_controller.dart';
 
 /// Which login action is currently running (to show the right spinner).
-enum LoginAction { email, google }
+enum LoginAction { email }
 
 @immutable
 class LoginState {
@@ -42,16 +42,6 @@ class LoginController extends Notifier<LoginState> {
           .read(authRepositoryProvider)
           .signInWithEmail(email: normalized, password: password);
       await ref.read(rememberMeStorageProvider).save(remember: rememberMe, email: normalized);
-      await ref.read(authControllerProvider.notifier).setSession(session);
-    });
-  }
-
-  Future<bool> signInWithGoogle({required bool rememberMe}) {
-    return _run(LoginAction.google, () async {
-      final session = await ref.read(authRepositoryProvider).signInWithGoogle();
-      await ref
-          .read(rememberMeStorageProvider)
-          .save(remember: rememberMe, email: session.user.email);
       await ref.read(authControllerProvider.notifier).setSession(session);
     });
   }

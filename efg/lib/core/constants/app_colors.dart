@@ -38,10 +38,14 @@ class TagColor {
 
 /// Club team categories with their tag colors.
 enum TeamCategory {
+  socialMedia('Sosyal Medya', TagColor(Color(0xFFE11D48), Color(0xFFFFE4EA))),
+  events('Etkinlik', TagColor(Color(0xFFF59E0B), Color(0xFFFFFBEB))),
+  socialProjects('Sosyal Proje', TagColor(Color(0xFF0EA5E9), Color(0xFFE0F2FE))),
+  partnerships('İş Birliği', TagColor(Color(0xFF8B5CF6), Color(0xFFF3E8FF))),
+  auditBoard('Denetim Kurulu', TagColor(Color(0xFFF97316), Color(0xFFFFF1E8))),
+  sponsorship('Sponsorluk ve Finansman', TagColor(Color(0xFF10B981), Color(0xFFECFDF5))),
   software('Yazılım', TagColor(Color(0xFF1E60F3), Color(0xFFEAF1FE))),
   design('Tasarım', TagColor(Color(0xFFF97316), Color(0xFFFFF1E8))),
-  socialMedia('Sosyal Medya', TagColor(Color(0xFFE11D48), Color(0xFFFFE4EA))),
-  sponsorship('Sponsorluk', TagColor(Color(0xFF10B981), Color(0xFFECFDF5))),
   humanResources('İnsan Kaynakları', TagColor(Color(0xFF6366F1), Color(0xFFEEF0FF))),
   management('Yönetim', TagColor(Color(0xFF475569), Color(0xFFF1F5F9)));
 

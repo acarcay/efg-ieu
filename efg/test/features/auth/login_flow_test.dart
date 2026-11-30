@@ -16,7 +16,7 @@ void main() {
 
     expect(find.text('Birlikte üret, birlikte geliştir.'), findsOneWidget);
     expect(find.text('Giriş Yap'), findsOneWidget);
-    expect(find.text('Google ile giriş yap'), findsOneWidget);
+    expect(find.text('Google ile giriş yap'), findsNothing);
     expect(find.text('Beni hatırla'), findsOneWidget);
     expect(find.text('Şifremi unuttum?'), findsOneWidget);
     expect(find.text('İzmir Ekonomi Üniversitesi'), findsOneWidget);

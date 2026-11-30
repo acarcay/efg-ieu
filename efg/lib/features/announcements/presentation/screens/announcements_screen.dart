@@ -6,6 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/motion_widgets.dart';
+import '../../../auth/application/auth_controller.dart';
 import '../../application/announcements_controller.dart';
 import '../../domain/announcement.dart';
 import '../widgets/announcement_card.dart';
@@ -26,6 +27,7 @@ class AnnouncementsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final activeFilter = ref.watch(selectedAnnouncementFilterProvider);
     final filteredAsync = ref.watch(filteredAnnouncementsProvider);
+    final canManage = ref.watch(canManageClubProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -119,13 +121,15 @@ class AnnouncementsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        key: const Key('announcements_fab'),
-        heroTag: 'announcements_fab_hero',
-        tooltip: 'Yeni Duyuru Yayınla',
-        onPressed: () => _openCreateAnnouncementSheet(context),
-        child: const Icon(Icons.add, size: 28),
-      ),
+      floatingActionButton: canManage
+          ? FloatingActionButton(
+              key: const Key('announcements_fab'),
+              heroTag: 'announcements_fab_hero',
+              tooltip: 'Yeni Duyuru Yayınla',
+              onPressed: () => _openCreateAnnouncementSheet(context),
+              child: const Icon(Icons.add, size: 28),
+            )
+          : null,
     );
   }
 }

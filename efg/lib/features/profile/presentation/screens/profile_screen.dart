@@ -114,6 +114,16 @@ class ProfileScreen extends ConsumerWidget {
                       isDestructive: true,
                       onTap: () => _confirmSignOut(context, ref),
                     ),
+                    const Divider(height: 1, indent: 56),
+                    _SettingsMenuTile(
+                      tileKey: const Key('profile_menu_delete_account'),
+                      icon: LucideIcons.trash2,
+                      iconColor: AppColors.high,
+                      iconBgColor: AppColors.highBg,
+                      title: 'Hesabı Sil',
+                      isDestructive: true,
+                      onTap: () => _confirmDeleteAccount(context, ref),
+                    ),
                   ],
                 ),
               ),
@@ -157,6 +167,38 @@ class ProfileScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hesabı Sil'),
+        content: const Text(
+          'Hesabınızı ve kulüp profil verilerinizi kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.',
+        ),
+        actions: [
+          TextButton(
+            key: const Key('delete_account_cancel_button'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('İptal'),
+          ),
+          FilledButton(
+            key: const Key('delete_account_confirm_button'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.high,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Evet, Hesabı Sil'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await ref.read(authControllerProvider.notifier).deleteAccount();
+    }
+  }
+
   void _showEditProfileSheet(
     BuildContext context,
     WidgetRef ref,
@@ -197,6 +239,7 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
               TextField(
                 key: const Key('profile_edit_role_input'),
+                enabled: user.canManageClub,
                 controller: roleController,
                 decoration: const InputDecoration(
                   labelText: 'Kulüp Rolü',

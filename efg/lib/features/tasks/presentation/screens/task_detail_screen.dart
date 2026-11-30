@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/date_utils.dart';
+import '../../../auth/application/auth_controller.dart';
 import '../../application/tasks_controller.dart';
 import '../../domain/task_item.dart';
 
@@ -38,6 +39,7 @@ class TaskDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final taskAsync = ref.watch(taskByIdProvider(taskId));
+    final canManage = ref.watch(canManageClubProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -54,18 +56,19 @@ class TaskDetailScreen extends ConsumerWidget {
               icon: const Icon(LucideIcons.ellipsis),
               tooltip: 'Diğer işlemler',
               onSelected: (value) => _onMenuAction(context, ref, value, taskAsync.value!),
-              itemBuilder: (context) => const [
-                PopupMenuItem(
-                  value: 'edit',
-                  child: Row(
-                    children: [
-                      Icon(LucideIcons.pencil, size: 18, color: AppColors.textBody),
-                      SizedBox(width: AppSpacing.sm),
-                      Text('Düzenle'),
-                    ],
+              itemBuilder: (context) => [
+                if (canManage)
+                  const PopupMenuItem(
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        Icon(LucideIcons.pencil, size: 18, color: AppColors.textBody),
+                        SizedBox(width: AppSpacing.sm),
+                        Text('Düzenle'),
+                      ],
+                    ),
                   ),
-                ),
-                PopupMenuItem(
+                const PopupMenuItem(
                   value: 'share',
                   child: Row(
                     children: [
@@ -75,17 +78,18 @@ class TaskDetailScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                PopupMenuDivider(),
-                PopupMenuItem(
-                  value: 'delete',
-                  child: Row(
-                    children: [
-                      Icon(LucideIcons.trash2, size: 18, color: AppColors.high),
-                      SizedBox(width: AppSpacing.sm),
-                      Text('Sil', style: TextStyle(color: AppColors.high)),
-                    ],
+                if (canManage) const PopupMenuDivider(),
+                if (canManage)
+                  const PopupMenuItem(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        Icon(LucideIcons.trash2, size: 18, color: AppColors.high),
+                        SizedBox(width: AppSpacing.sm),
+                        Text('Sil', style: TextStyle(color: AppColors.high)),
+                      ],
+                    ),
                   ),
-                ),
               ],
             ),
           const SizedBox(width: AppSpacing.xs),

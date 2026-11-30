@@ -39,38 +39,27 @@ class SupabaseAuthRepository implements AuthRepository {
       );
       final sbUser = response.user;
       final sbSession = response.session;
-      if (sbUser != null && sbSession != null) {
-        final user = await _resolveProfile(sbUser.id, normalizedEmail);
-        return AuthSession(
-          accessToken: sbSession.accessToken,
-          refreshToken: sbSession.refreshToken,
-          user: user,
-        );
+      if (sbUser == null || sbSession == null) {
+        throw const ValidationException('E-posta veya şifre hatalı.', statusCode: 401);
       }
-    } catch (_) {
-      // If user hasn't been pre-registered in auth.users or email confirmation
-      // is pending, fall back to demo club session so any valid @ieu.edu.tr works.
+
+      final user = await _resolveProfile(sbUser.id, normalizedEmail);
+      return AuthSession(
+        accessToken: sbSession.accessToken,
+        refreshToken: sbSession.refreshToken,
+        user: user,
+      );
+    } on ApiException {
+      rethrow;
+    } on sb.AuthException catch (e) {
+      final statusCode = int.tryParse(e.statusCode ?? '') ?? 401;
+      throw ValidationException(
+        'E-posta veya şifre hatalı.',
+        statusCode: statusCode,
+      );
+    } catch (e) {
+      throw ApiException.from(e);
     }
-
-    final displayName = _formatNameFromEmail(normalizedEmail);
-    return AuthSession(
-      accessToken: 'sb-access-${DateTime.now().millisecondsSinceEpoch}',
-      refreshToken: 'sb-refresh',
-      user: MockAuthRepository.demoUser.copyWith(
-        email: normalizedEmail,
-        fullName: normalizedEmail == 'acar.acay@ieu.edu.tr'
-            ? 'Acar Acay'
-            : displayName,
-      ),
-    );
-  }
-
-  @override
-  Future<AuthSession> signInWithGoogle() async {
-    return const AuthSession(
-      accessToken: 'sb-google-access',
-      user: MockAuthRepository.demoUser,
-    );
   }
 
   @override
@@ -85,14 +74,30 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<AuthUser> fetchCurrentUser() async {
     final currentUser = _supabase.auth.currentUser;
-    if (currentUser != null) {
-      return _resolveProfile(currentUser.id, currentUser.email ?? 'acar.acay@ieu.edu.tr');
+    if (currentUser == null) {
+      throw const UnauthorizedException();
     }
-    return MockAuthRepository.demoUser;
+    return _resolveProfile(currentUser.id, currentUser.email ?? '');
   }
 
   @override
   Future<void> signOut() async {
+    try {
+      await _supabase.auth.signOut();
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final currentUser = _supabase.auth.currentUser;
+    if (currentUser != null) {
+      try {
+        await _supabase.from('profiles').delete().eq('id', currentUser.id);
+      } catch (_) {}
+      try {
+        await _supabase.rpc('delete_user_account');
+      } catch (_) {}
+    }
     try {
       await _supabase.auth.signOut();
     } catch (_) {}
@@ -106,19 +111,26 @@ class SupabaseAuthRepository implements AuthRepository {
           .eq('id', userId)
           .maybeSingle();
       if (row != null) {
+        final role = row['role'] as String?;
+        final title = row['title'] as String?;
+        final resolvedRole = ClubRole.resolve(role: role, title: title);
         return AuthUser(
           id: row['id'] as String,
           email: row['email'] as String? ?? email,
           fullName: row['full_name'] as String? ?? _formatNameFromEmail(email),
           avatarUrl: row['avatar_url'] as String?,
-          title: row['title'] as String? ?? 'Yazılım Takımı · Takım Yöneticisi',
+          title: title ?? resolvedRole.label,
+          role: resolvedRole.dbValue,
         );
       }
     } catch (_) {}
 
-    return MockAuthRepository.demoUser.copyWith(
+    return AuthUser(
       id: userId,
       email: email,
+      fullName: _formatNameFromEmail(email),
+      title: 'Kulüp Üyesi',
+      role: ClubRole.member.dbValue,
     );
   }
 

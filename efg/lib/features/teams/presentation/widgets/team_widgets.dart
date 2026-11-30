@@ -18,10 +18,14 @@ class TeamCategoryIconBox extends StatelessWidget {
   final double size;
 
   static IconData iconFor(TeamCategory category) => switch (category) {
+        TeamCategory.socialMedia => LucideIcons.megaphone,
+        TeamCategory.events => LucideIcons.calendar,
+        TeamCategory.socialProjects => LucideIcons.globe,
+        TeamCategory.partnerships => LucideIcons.handshake,
+        TeamCategory.auditBoard => LucideIcons.shieldCheck,
+        TeamCategory.sponsorship => LucideIcons.heartHandshake,
         TeamCategory.software => LucideIcons.codeXml,
         TeamCategory.design => LucideIcons.palette,
-        TeamCategory.socialMedia => LucideIcons.megaphone,
-        TeamCategory.sponsorship => LucideIcons.heartHandshake,
         TeamCategory.humanResources => LucideIcons.users,
         TeamCategory.management => LucideIcons.briefcase,
       };

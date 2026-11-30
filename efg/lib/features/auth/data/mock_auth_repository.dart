@@ -18,6 +18,15 @@ class MockAuthRepository implements AuthRepository {
     email: 'acar.acay@ieu.edu.tr',
     fullName: 'Acar Acay',
     title: 'Yazılım Takımı · Takım Yöneticisi',
+    role: 'team_lead',
+  );
+
+  static const AuthUser demoMemberUser = AuthUser(
+    id: 'u_member',
+    email: 'uye@std.ieu.edu.tr',
+    fullName: 'Elif Şahin',
+    title: 'Kulüp Üyesi',
+    role: 'member',
   );
 
   @override
@@ -34,12 +43,6 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<AuthSession> signInWithGoogle() async {
-    await Future<void>.delayed(latency);
-    return const AuthSession(accessToken: 'mock-google-access', user: demoUser);
-  }
-
-  @override
   Future<void> requestPasswordReset(String email) => Future<void>.delayed(latency);
 
   @override
@@ -50,5 +53,10 @@ class MockAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {}
+
+  @override
+  Future<void> deleteAccount() async {
+    await Future<void>.delayed(latency);
+  }
 }
 

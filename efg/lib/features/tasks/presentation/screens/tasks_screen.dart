@@ -8,6 +8,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../auth/application/auth_controller.dart';
 import '../../application/task_filter_provider.dart';
 import '../../application/tasks_controller.dart';
 import '../../domain/task_item.dart';
@@ -70,6 +71,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final tasksAsync = ref.watch(tasksControllerProvider);
     final sectionsAsync = ref.watch(groupedTaskSectionsProvider);
     final activeFilter = ref.watch(selectedTaskFilterProvider);
+    final canManage = ref.watch(canManageClubProvider);
     final allTasks = tasksAsync.value ?? const <TaskItem>[];
 
     return Scaffold(
@@ -265,13 +267,15 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        key: const Key('tasks_fab'),
-        heroTag: 'tasks_fab_hero',
-        tooltip: 'Yeni Görev Ekle',
-        onPressed: _openCreateTaskSheet,
-        child: const Icon(Icons.add, size: 28),
-      ),
+      floatingActionButton: canManage
+          ? FloatingActionButton(
+              key: const Key('tasks_fab'),
+              heroTag: 'tasks_fab_hero',
+              tooltip: 'Yeni Görev Ekle',
+              onPressed: _openCreateTaskSheet,
+              child: const Icon(Icons.add, size: 28),
+            )
+          : null,
     );
   }
 }

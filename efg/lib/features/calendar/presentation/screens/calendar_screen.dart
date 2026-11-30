@@ -9,6 +9,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/date_utils.dart';
+import '../../../auth/application/auth_controller.dart';
 import '../../application/calendar_controller.dart';
 import '../../domain/calendar_event.dart';
 
@@ -52,6 +53,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final selectedDay = ref.watch(selectedCalendarDateProvider);
     final viewMode = ref.watch(calendarViewModeProvider);
     final eventsAsync = ref.watch(calendarControllerProvider);
+    final canManage = ref.watch(canManageClubProvider);
     final allEvents = eventsAsync.value ?? const <CalendarEvent>[];
     final dayEvents = CalendarController.eventsForDay(allEvents, selectedDay);
 
@@ -228,16 +230,17 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           ),
                     ),
                   ),
-                  TextButton.icon(
-                    key: const Key('calendar_add_event'),
-                    onPressed: () => _openCreateEventSheet(selectedDay),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                      minimumSize: const Size(0, 36),
+                  if (canManage)
+                    TextButton.icon(
+                      key: const Key('calendar_add_event'),
+                      onPressed: () => _openCreateEventSheet(selectedDay),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                        minimumSize: const Size(0, 36),
+                      ),
+                      icon: const Icon(LucideIcons.plus, size: 16),
+                      label: const Text('Etkinlik Ekle'),
                     ),
-                    icon: const Icon(LucideIcons.plus, size: 16),
-                    label: const Text('Etkinlik Ekle'),
-                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),

@@ -74,12 +74,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (ok && mounted) context.go(AppRoutes.home);
   }
 
-  Future<void> _signInWithGoogle() async {
-    FocusScope.of(context).unfocus();
-    final ok = await ref.read(loginControllerProvider.notifier).signInWithGoogle(rememberMe: _rememberMe);
-    if (ok && mounted) context.go(AppRoutes.home);
-  }
-
   void _openForgotPassword() {
     context.push(
       AppRoutes.forgotPassword,
@@ -252,28 +246,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
                     )
                   : const Text(AppStrings.login),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            const OrDivider(),
-            const SizedBox(height: AppSpacing.lg),
-            OutlinedButton(
-              key: const Key('login_google'),
-              onPressed: busy ? null : _signInWithGoogle,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (state.pending == LoginAction.google)
-                    const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
-                    )
-                  else
-                    const GoogleLogo(),
-                  const SizedBox(width: AppSpacing.md),
-                  const Flexible(child: Text('Google ile giriş yap', overflow: TextOverflow.ellipsis)),
-                ],
-              ),
             ),
           ],
         ),

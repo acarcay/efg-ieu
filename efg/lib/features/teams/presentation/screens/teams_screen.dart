@@ -8,6 +8,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/motion_widgets.dart';
+import '../../../auth/application/auth_controller.dart';
 import '../../application/teams_controller.dart';
 import '../widgets/team_widgets.dart';
 
@@ -25,26 +26,28 @@ class TeamsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final teamsAsync = ref.watch(teamsControllerProvider);
+    final canManage = ref.watch(canManageClubProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppStrings.navTeams),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.md),
-            child: IconButton(
-              key: const Key('teams_add_button'),
-              tooltip: 'Yeni Takım Oluştur',
-              onPressed: () => _openCreateTeamSheet(context),
-              style: IconButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(36, 36),
-                padding: EdgeInsets.zero,
+          if (canManage)
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.md),
+              child: IconButton(
+                key: const Key('teams_add_button'),
+                tooltip: 'Yeni Takım Oluştur',
+                onPressed: () => _openCreateTeamSheet(context),
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(36, 36),
+                  padding: EdgeInsets.zero,
+                ),
+                icon: const Icon(LucideIcons.plus, size: 20),
               ),
-              icon: const Icon(LucideIcons.plus, size: 20),
             ),
-          ),
         ],
       ),
       body: teamsAsync.when(
