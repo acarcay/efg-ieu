@@ -7,6 +7,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/motion_widgets.dart';
 import '../../application/teams_controller.dart';
 import '../widgets/team_widgets.dart';
 
@@ -47,7 +48,7 @@ class TeamsScreen extends ConsumerWidget {
         ],
       ),
       body: teamsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const CardListShimmer(itemCount: 5, cardHeight: 104),
         error: (err, _) => Center(child: Text('Takımlar yüklenemedi: $err')),
         data: (teams) => RefreshIndicator(
           color: AppColors.primary,
@@ -64,10 +65,16 @@ class TeamsScreen extends ConsumerWidget {
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (context, index) {
               final team = teams[index];
-              return TeamCard(
-                key: Key('team_card_${team.id}'),
-                team: team,
-                onTap: () => context.push(AppRoutes.teamDetailPath(team.id)),
+              return StaggeredEntrance(
+                index: index,
+                child: ScaleTap(
+                  onTap: () => context.push(AppRoutes.teamDetailPath(team.id)),
+                  child: TeamCard(
+                    key: Key('team_card_${team.id}'),
+                    team: team,
+                    onTap: () => context.push(AppRoutes.teamDetailPath(team.id)),
+                  ),
+                ),
               );
             },
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_assets.dart';
@@ -6,6 +7,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/date_utils.dart';
+import '../../../../core/widgets/motion_widgets.dart';
 import '../../../tasks/domain/task_item.dart';
 
 /// Top header with greeting, subtitle, notification bell with `Badge`, and user `CircleAvatar`.
@@ -327,15 +329,14 @@ class _MetricCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.0),
-        side: const BorderSide(color: AppColors.divider),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16.0),
-        onTap: onTap,
+    return ScaleTap(
+      onTap: onTap,
+      child: Material(
+        color: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+          side: const BorderSide(color: AppColors.divider),
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
@@ -351,8 +352,8 @@ class _MetricCard extends StatelessWidget {
                 child: Icon(icon, color: color, size: 16),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                '$count',
+              AnimatedCountText(
+                value: count,
                 style: textTheme.titleLarge?.copyWith(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
@@ -415,7 +416,10 @@ class UpcomingTaskTile extends StatelessWidget {
                 child: Checkbox(
                   key: Key('task_checkbox_${task.id}'),
                   value: task.isCompleted,
-                  onChanged: (_) => onToggle(),
+                  onChanged: (_) {
+                    HapticFeedback.selectionClick();
+                    onToggle();
+                  },
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),

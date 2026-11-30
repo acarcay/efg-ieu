@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -101,16 +102,24 @@ class AnnouncementCard extends StatelessWidget {
               InkWell(
                 key: Key('announcement_like_${announcement.id}'),
                 borderRadius: BorderRadius.circular(8),
-                onTap: onLikeTap,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  onLikeTap();
+                },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        LucideIcons.heart,
-                        size: 18,
-                        color: announcement.isLiked ? AppColors.high : AppColors.textMuted,
+                      AnimatedScale(
+                        scale: announcement.isLiked ? 1.18 : 1.0,
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.elasticOut,
+                        child: Icon(
+                          LucideIcons.heart,
+                          size: 18,
+                          color: announcement.isLiked ? AppColors.high : AppColors.textMuted,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Text(

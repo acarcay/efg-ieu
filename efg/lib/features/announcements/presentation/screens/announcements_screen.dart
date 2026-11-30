@@ -5,9 +5,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/motion_widgets.dart';
 import '../../application/announcements_controller.dart';
 import '../../domain/announcement.dart';
 import '../widgets/announcement_card.dart';
+import '../widgets/announcement_comments_sheet.dart';
 
 class AnnouncementsScreen extends ConsumerWidget {
   const AnnouncementsScreen({super.key});
@@ -59,7 +61,7 @@ class AnnouncementsScreen extends ConsumerWidget {
           // Announcements Feed
           Expanded(
             child: filteredAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const CardListShimmer(itemCount: 3, cardHeight: 148),
               error: (err, _) => Center(child: Text('Duyurular yüklenemedi: $err')),
               data: (announcements) {
                 if (announcements.isEmpty) {
@@ -92,19 +94,22 @@ class AnnouncementsScreen extends ConsumerWidget {
                     separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
                     itemBuilder: (context, index) {
                       final item = announcements[index];
-                      return AnnouncementCard(
-                        key: Key('announcement_card_${item.id}'),
-                        announcement: item,
-                        onLikeTap: () => ref
-                            .read(announcementsControllerProvider.notifier)
-                            .toggleLike(item.id),
-                        onCommentTap: () {
-                          ScaffoldMessenger.of(context)
-                            ..hideCurrentSnackBar()
-                            ..showSnackBar(
-                              SnackBar(content: Text('${item.title} yorumları (${item.commentsCount})')),
+                      return StaggeredEntrance(
+                        index: index,
+                        child: AnnouncementCard(
+                          key: Key('announcement_card_${item.id}'),
+                          announcement: item,
+                          onLikeTap: () => ref
+                              .read(announcementsControllerProvider.notifier)
+                              .toggleLike(item.id),
+                          onCommentTap: () {
+                            showModalBottomSheet<void>(
+                              context: context,
+                              isScrollControlled: true,
+                              builder: (_) => AnnouncementCommentsSheet(announcement: item),
                             );
-                        },
+                          },
+                        ),
                       );
                     },
                   ),

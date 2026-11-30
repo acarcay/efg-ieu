@@ -90,4 +90,23 @@ void main() {
 
     expect(find.text('Hackathon Kayıtları Başladı'), findsOneWidget);
   });
+
+  testWidgets('tapping comment button opens comments bottom sheet and adds a comment',
+      (tester) async {
+    await openAnnouncementsTab(tester);
+
+    await tester.tap(find.byKey(const Key('announcement_comment_ann-1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Yorumlar (2)'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('announcement_comment_input')),
+      'Harika haber, oradayız!',
+    );
+    await tester.tap(find.byKey(const Key('announcement_comment_send')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Yorumlar (3)'), findsOneWidget);
+    expect(find.text('Harika haber, oradayız!'), findsOneWidget);
+  });
 }

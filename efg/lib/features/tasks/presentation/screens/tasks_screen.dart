@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -208,14 +209,48 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                             ),
                             for (var i = 0; i < section.tasks.length; i++) ...[
                               if (i > 0) const SizedBox(height: AppSpacing.sm),
-                              TaskCard(
-                                key: Key('task_card_${section.tasks[i].id}'),
-                                task: section.tasks[i],
-                                onToggle: () => ref
-                                    .read(tasksControllerProvider.notifier)
-                                    .toggleTask(section.tasks[i].id),
-                                onTap: () => context.push(
-                                  AppRoutes.taskDetailPath(section.tasks[i].id),
+                              Dismissible(
+                                key: Key('dismiss_task_${section.tasks[i].id}'),
+                                direction: DismissDirection.startToEnd,
+                                confirmDismiss: (_) async {
+                                  HapticFeedback.mediumImpact();
+                                  await ref
+                                      .read(tasksControllerProvider.notifier)
+                                      .toggleTask(section.tasks[i].id);
+                                  return false;
+                                },
+                                background: Container(
+                                  alignment: Alignment.centerLeft,
+                                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.low,
+                                    borderRadius: AppRadius.card,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(LucideIcons.circleCheck, color: Colors.white),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      Text(
+                                        section.tasks[i].isCompleted ? 'Geri Al' : 'Tamamlandı',
+                                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                              color: Colors.white,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                child: TaskCard(
+                                  key: Key('task_card_${section.tasks[i].id}'),
+                                  task: section.tasks[i],
+                                  onToggle: () {
+                                    HapticFeedback.selectionClick();
+                                    ref
+                                        .read(tasksControllerProvider.notifier)
+                                        .toggleTask(section.tasks[i].id);
+                                  },
+                                  onTap: () => context.push(
+                                    AppRoutes.taskDetailPath(section.tasks[i].id),
+                                  ),
                                 ),
                               ),
                             ],

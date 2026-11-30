@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/motion_widgets.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../../tasks/application/task_filter_provider.dart';
 import '../../../tasks/domain/task_item.dart';
@@ -63,10 +64,7 @@ class HomeScreen extends ConsumerWidget {
                     onSelectFilter: (filter) => _openTasksWithFilter(context, ref, filter),
                     onSeeAllTasks: () => _openTasksWithFilter(context, ref, TaskFilter.all),
                   ),
-                  loading: () => const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
+                  loading: () => const HomeDashboardShimmer(),
                   error: (error, _) => _DashboardError(
                     message: error.toString(),
                     onRetry: () => ref.read(homeControllerProvider.notifier).refresh(),

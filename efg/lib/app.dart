@@ -19,6 +19,7 @@ class IueTechClubApp extends ConsumerWidget {
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       themeMode: themeMode,
       routerConfig: router,
       locale: const Locale('tr', 'TR'),

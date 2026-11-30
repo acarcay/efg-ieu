@@ -7,6 +7,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/motion_widgets.dart';
 import '../../application/notifications_controller.dart';
 import '../../domain/app_notification.dart';
 import '../widgets/notification_tile.dart';
@@ -86,7 +87,7 @@ class NotificationsScreen extends ConsumerWidget {
           // Grouped Notifications Timeline
           Expanded(
             child: sectionsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const CardListShimmer(itemCount: 5, cardHeight: 84),
               error: (err, _) => Center(child: Text('Bildirimler yüklenemedi: $err')),
               data: (sections) {
                 if (sections.isEmpty) {
