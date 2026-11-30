@@ -1,6 +1,6 @@
 /// Centralized UI strings (Turkish). Move to ARB/l10n when localization is added.
 abstract final class AppStrings {
-  static const String appName = 'IUE Tech Club';
+  static const String appName = 'IEU Engineering for Good';
   static const String slogan = 'Birlikte üret, birlikte geliştir.';
   static const String university = 'İzmir Ekonomi Üniversitesi';
 

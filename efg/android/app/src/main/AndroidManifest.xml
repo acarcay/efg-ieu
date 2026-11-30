@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="efg"
+        android:label="IEU Engineering for Good"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

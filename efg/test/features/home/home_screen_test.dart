@@ -18,7 +18,7 @@ void main() {
 
     // 2. Motivational Banner
     expect(find.textContaining('Daha iyi bir'), findsOneWidget);
-    expect(find.text('IUE Tech Club'), findsOneWidget);
+    expect(find.text('IEU Engineering for Good'), findsOneWidget);
 
     // 3. Metric Counter Grid
     expect(find.text('12'), findsOneWidget);

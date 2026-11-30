@@ -8,9 +8,9 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_theme.dart';
 
-/// Club emblem + wordmark ("IUE / Tech Club").
+/// Club emblem + wordmark ("IEU / Engineering for Good").
 class ClubLogo extends StatelessWidget {
-  const ClubLogo({super.key, this.size = 48});
+  const ClubLogo({super.key, this.size = 56});
 
   final double size;
 
@@ -20,31 +20,39 @@ class ClubLogo extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _AssetOr(
-          asset: AppAssets.logo,
-          width: size,
-          height: size,
-          fallback: Container(
+        ClipOval(
+          child: _AssetOr(
+            asset: AppAssets.logo,
             width: size,
             height: size,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.primary, AppColors.primaryDark],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+            fit: BoxFit.cover,
+            fallback: Container(
+              width: size,
+              height: size,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [AppColors.primary, AppColors.primaryDark],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                shape: BoxShape.circle,
               ),
-              borderRadius: BorderRadius.circular(size * 0.28),
+              child: Icon(LucideIcons.chevronsUp, color: Colors.white, size: size * 0.6),
             ),
-            child: Icon(LucideIcons.chevronsUp, color: Colors.white, size: size * 0.6),
           ),
         ),
         const SizedBox(width: AppSpacing.md),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('IUE', style: textTheme.headlineSmall?.copyWith(height: 1.05, color: AppColors.primaryDark)),
-            Text('Tech Club', style: textTheme.titleLarge?.copyWith(height: 1.1, color: AppColors.primaryDark)),
-          ],
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('IEU', style: textTheme.headlineSmall?.copyWith(height: 1.05, color: AppColors.primaryDark)),
+              Text(
+                'Engineering for Good',
+                style: textTheme.titleLarge?.copyWith(height: 1.1, color: AppColors.primaryDark),
+              ),
+            ],
+          ),
         ),
       ],
     );

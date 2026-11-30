@@ -420,7 +420,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'IUE Tech Club mobil uygulaması ile ilgili soru, öneri veya teknik destek talepleriniz için bizimle iletişime geçebilirsiniz.',
+                'IEU Engineering for Good mobil uygulaması ile ilgili soru, öneri veya teknik destek talepleriniz için bizimle iletişime geçebilirsiniz.',
                 style: Theme.of(sheetContext).textTheme.bodyMedium,
               ),
               const SizedBox(height: AppSpacing.md),
