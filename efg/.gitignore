@@ -65,7 +65,11 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 /android/.gradle/
+/android/build/
 /android/captures/
+
+# Supabase CLI local link state
+supabase/.temp/
 
 # iOS / macOS build & pods
 **/ios/Pods/
