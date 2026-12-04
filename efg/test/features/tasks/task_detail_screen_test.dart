@@ -95,6 +95,25 @@ void main() {
 
     await tester.tap(find.text('Paylaş'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('bağlantısı kopyalandı'), findsOneWidget);
+    expect(find.textContaining('panoya kopyalandı'), findsOneWidget);
+  });
+
+  testWidgets('tapping Düzenle opens edit sheet and updates the task title', (tester) async {
+    await openTask1Detail(tester);
+
+    await tester.tap(find.byKey(const Key('task_detail_menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Düzenle'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Görevi Düzenle'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('create_task_title')),
+      'Güncellenen Görev Başlığı',
+    );
+    await tester.tap(find.byKey(const Key('create_task_submit')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Güncellenen Görev Başlığı'), findsOneWidget);
   });
 }

@@ -51,20 +51,25 @@ class NotificationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final visuals = _visualsFor(notification.type);
     final isUnread = notification.isUnread;
 
     return Material(
       color: isUnread
-          ? AppColors.primaryLight.withValues(alpha: 0.42)
-          : AppColors.surface,
+          ? (isDark
+              ? AppColors.primary.withValues(alpha: 0.16)
+              : AppColors.primaryLight.withValues(alpha: 0.42))
+          : colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.0),
         side: BorderSide(
           color: isUnread
-              ? AppColors.primary.withValues(alpha: 0.22)
-              : AppColors.divider,
+              ? AppColors.primary.withValues(alpha: 0.3)
+              : colorScheme.outlineVariant,
         ),
       ),
       child: InkWell(
@@ -97,7 +102,7 @@ class NotificationTile extends StatelessWidget {
                             notification.title,
                             style: textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textTitle,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                         ),
@@ -112,7 +117,7 @@ class NotificationTile extends StatelessWidget {
                     Text(
                       notification.description,
                       style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.textBody,
+                        color: colorScheme.onSurfaceVariant,
                         fontWeight: isUnread ? FontWeight.w500 : FontWeight.w400,
                       ),
                     ),

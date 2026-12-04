@@ -13,5 +13,13 @@ abstract interface class AnnouncementsRepository {
     required AnnouncementCategory category,
     required bool isImportant,
   });
+
+  Future<List<AnnouncementComment>> fetchComments(String announcementId);
+
+  Future<AnnouncementComment> addComment({
+    required String announcementId,
+    required String authorName,
+    required String content,
+  });
 }
 

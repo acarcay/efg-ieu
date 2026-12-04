@@ -9,6 +9,7 @@ class MockAnnouncementsRepository implements AnnouncementsRepository {
   final Duration latency;
 
   List<Announcement>? _cache;
+  final Map<String, List<AnnouncementComment>> _commentsByAnnouncement = {};
 
   List<Announcement> _seed() => const [
         Announcement(
@@ -99,6 +100,45 @@ class MockAnnouncementsRepository implements AnnouncementsRepository {
     list.insert(0, created);
     _cache = list;
     return created;
+  }
+
+  @override
+  Future<List<AnnouncementComment>> fetchComments(String announcementId) async {
+    if (latency > Duration.zero) {
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+    }
+    return List<AnnouncementComment>.unmodifiable(
+      _commentsByAnnouncement[announcementId] ?? const [],
+    );
+  }
+
+  @override
+  Future<AnnouncementComment> addComment({
+    required String announcementId,
+    required String authorName,
+    required String content,
+  }) async {
+    if (latency > Duration.zero) {
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+    }
+    final comment = AnnouncementComment(
+      id: 'cmt-${DateTime.now().millisecondsSinceEpoch}',
+      announcementId: announcementId,
+      authorName: authorName.trim(),
+      content: content.trim(),
+      createdAt: DateTime.now(),
+    );
+    final existing = List<AnnouncementComment>.of(
+      _commentsByAnnouncement[announcementId] ?? const [],
+    )..add(comment);
+    _commentsByAnnouncement[announcementId] = existing;
+
+    final list = _cache ?? _seed();
+    _cache = [
+      for (final a in list)
+        if (a.id == announcementId) a.copyWith(commentsCount: a.commentsCount + 1) else a,
+    ];
+    return comment;
   }
 }
 

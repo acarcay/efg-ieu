@@ -129,6 +129,7 @@ class TasksController extends AsyncNotifier<List<TaskItem>> {
     required Priority priority,
     required DateTime dueDate,
     String description = '',
+    String? assigneeName,
   }) async {
     final created = await ref.read(tasksRepositoryProvider).createTask(
           title: title,
@@ -136,10 +137,38 @@ class TasksController extends AsyncNotifier<List<TaskItem>> {
           priority: priority,
           dueDate: dueDate,
           description: description,
+          assigneeName: assigneeName,
         );
     final current = state.value ?? const <TaskItem>[];
     state = AsyncData([created, ...current]);
     return created;
+  }
+
+  /// Updates an existing task and refreshes it in state.
+  Future<TaskItem> updateTask({
+    required String taskId,
+    required String title,
+    required TeamCategory team,
+    required Priority priority,
+    required DateTime dueDate,
+    required String description,
+    required String assigneeName,
+  }) async {
+    final updated = await ref.read(tasksRepositoryProvider).updateTask(
+          taskId: taskId,
+          title: title,
+          team: team,
+          priority: priority,
+          dueDate: dueDate,
+          description: description,
+          assigneeName: assigneeName,
+        );
+    final current = state.value ?? const <TaskItem>[];
+    state = AsyncData([
+      for (final t in current)
+        if (t.id == taskId) updated else t,
+    ]);
+    return updated;
   }
 
   /// Computes how many tasks match [filter].

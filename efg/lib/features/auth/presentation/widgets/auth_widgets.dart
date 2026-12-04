@@ -76,13 +76,17 @@ class CampusBanner extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             _AssetOr(asset: AppAssets.campusHero, fit: BoxFit.cover, fallback: const _CampusIllustration()),
-            const DecoratedBox(
+            DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: [0, 0.78, 1],
-                  colors: [Color(0x00F8FAFC), Color(0x00F8FAFC), AppColors.background],
+                  stops: const [0, 0.78, 1],
+                  colors: [
+                    Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0),
+                    Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0),
+                    Theme.of(context).scaffoldBackgroundColor,
+                  ],
                 ),
               ),
             ),

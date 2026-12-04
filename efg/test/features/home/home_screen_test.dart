@@ -37,7 +37,7 @@ void main() {
     expect(find.text('Sponsor listesi güncelleme'), findsOneWidget);
     expect(find.text('Yazılım'), findsOneWidget);
     expect(find.text('Sosyal Medya'), findsOneWidget);
-    expect(find.text('Sponsorluk'), findsOneWidget);
+    expect(find.text('Sponsorluk ve Finansman'), findsOneWidget);
     expect(find.text('Yüksek'), findsNWidgets(2));
     expect(find.text('Orta'), findsOneWidget);
   });

@@ -1,15 +1,18 @@
 import 'dart:async';
 
-/// Runs [remoteCall] with a [timeout] and falls back to [fallbackCall]
-/// if the remote backend is unreachable, paused, or times out.
-Future<T> withSupabaseFallback<T>(
-  Future<T> Function() remoteCall,
-  Future<T> Function() fallbackCall, {
-  Duration timeout = const Duration(seconds: 4),
+import '../constants/app_config.dart';
+import 'api_exception.dart';
+
+/// Executes a Supabase [remoteCall] with a [timeout] and normalizes errors into [ApiException].
+Future<T> runSupabaseCall<T>(
+  Future<T> Function() remoteCall, {
+  Duration timeout = AppConfig.receiveTimeout,
 }) async {
   try {
     return await remoteCall().timeout(timeout);
-  } catch (_) {
-    return fallbackCall();
+  } on ApiException {
+    rethrow;
+  } catch (e) {
+    throw ApiException.from(e);
   }
 }

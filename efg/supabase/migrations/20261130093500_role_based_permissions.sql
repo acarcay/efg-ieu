@@ -32,7 +32,11 @@ as $$
   );
 $$;
 
+revoke execute on function public.is_club_admin() from public, anon;
+grant execute on function public.is_club_admin() to authenticated;
+
 -- 3. Self-service account deletion RPC for App Store / Play Store compliance
+drop policy if exists "profiles_delete_own" on public.profiles;
 create policy "profiles_delete_own"
   on public.profiles for delete
   to authenticated
@@ -61,36 +65,42 @@ grant execute on function public.delete_user_account() to authenticated;
 
 -- 4. Restrict write operations (INSERT / DELETE) on club resources to management roles
 drop policy if exists "tasks_insert_all" on public.tasks;
+drop policy if exists "tasks_insert_admin_only" on public.tasks;
 create policy "tasks_insert_admin_only"
   on public.tasks for insert
   to authenticated
   with check ( (select public.is_club_admin()) );
 
 drop policy if exists "tasks_delete_all" on public.tasks;
+drop policy if exists "tasks_delete_admin_only" on public.tasks;
 create policy "tasks_delete_admin_only"
   on public.tasks for delete
   to authenticated
   using ( (select public.is_club_admin()) );
 
 drop policy if exists "announcements_insert_all" on public.announcements;
+drop policy if exists "announcements_insert_admin_only" on public.announcements;
 create policy "announcements_insert_admin_only"
   on public.announcements for insert
   to authenticated
   with check ( (select public.is_club_admin()) );
 
 drop policy if exists "calendar_events_insert_all" on public.calendar_events;
+drop policy if exists "calendar_events_insert_admin_only" on public.calendar_events;
 create policy "calendar_events_insert_admin_only"
   on public.calendar_events for insert
   to authenticated
   with check ( (select public.is_club_admin()) );
 
 drop policy if exists "teams_insert_all" on public.teams;
+drop policy if exists "teams_insert_admin_only" on public.teams;
 create policy "teams_insert_admin_only"
   on public.teams for insert
   to authenticated
   with check ( (select public.is_club_admin()) );
 
 drop policy if exists "team_members_insert_all" on public.team_members;
+drop policy if exists "team_members_insert_admin_only" on public.team_members;
 create policy "team_members_insert_admin_only"
   on public.team_members for insert
   to authenticated

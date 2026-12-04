@@ -19,6 +19,6 @@ void main() {
 
     await tester.tap(navLabel('Takımlar'));
     await tester.pumpAndSettle();
-    expect(find.text('Yazılım'), findsOneWidget);
+    expect(find.text('Sosyal Medya Takımı'), findsOneWidget);
   });
 }

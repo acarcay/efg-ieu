@@ -81,6 +81,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
+  void _openRegister() {
+    context.push(
+      AppRoutes.register,
+      extra: _emailController.text.trim(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(loginControllerProvider);
@@ -246,6 +253,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
                     )
                   : const Text(AppStrings.login),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text('Hesabın yok mu?', style: textTheme.bodyMedium),
+                TextButton(
+                  key: const Key('login_register_link'),
+                  onPressed: busy ? null : _openRegister,
+                  child: const Text(AppStrings.register),
+                ),
+              ],
             ),
           ],
         ),

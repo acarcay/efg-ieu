@@ -10,55 +10,46 @@ import 'mock_notifications_repository.dart';
 
 final notificationsRepositoryProvider = Provider<NotificationsRepository>((ref) {
   if (AppConfig.useMockApi) return MockNotificationsRepository();
-  return SupabaseNotificationsRepository(
-    ref.watch(supabaseClientProvider),
-    MockNotificationsRepository(latency: Duration.zero),
-  );
+  return SupabaseNotificationsRepository(ref.watch(supabaseClientProvider));
 });
 
 /// Supabase PostgreSQL implementation for user notifications (`notifications`).
 class SupabaseNotificationsRepository implements NotificationsRepository {
-  SupabaseNotificationsRepository(this._supabase, this._fallback);
+  SupabaseNotificationsRepository(this._supabase);
 
   final SupabaseClient _supabase;
-  final MockNotificationsRepository _fallback;
 
   @override
   Future<List<AppNotification>> fetchNotifications() {
-    return withSupabaseFallback(
-      () async {
-        final rows = await _supabase
-            .from('notifications')
-            .select()
-            .order('created_at', ascending: true);
+    return runSupabaseCall(() async {
+      final rows = await _supabase
+          .from('notifications')
+          .select()
+          .order('created_at', ascending: true);
 
-        return (rows as List<dynamic>)
-            .map((row) => _mapRow(row as Map<String, dynamic>))
-            .toList();
-      },
-      _fallback.fetchNotifications,
-    );
+      return (rows as List<dynamic>)
+          .map((row) => _mapRow(row as Map<String, dynamic>))
+          .toList();
+    });
   }
 
   @override
   Future<void> markAsRead(String notificationId) {
-    return withSupabaseFallback(
+    return runSupabaseCall(
       () => _supabase
           .from('notifications')
           .update({'is_unread': false})
           .eq('id', notificationId),
-      () => _fallback.markAsRead(notificationId),
     );
   }
 
   @override
   Future<void> markAllAsRead() {
-    return withSupabaseFallback(
+    return runSupabaseCall(
       () => _supabase
           .from('notifications')
           .update({'is_unread': false})
           .eq('is_unread', true),
-      _fallback.markAllAsRead,
     );
   }
 

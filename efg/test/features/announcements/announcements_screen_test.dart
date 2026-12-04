@@ -98,7 +98,7 @@ void main() {
     await tester.tap(find.byKey(const Key('announcement_comment_ann-1')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Yorumlar (2)'), findsOneWidget);
+    expect(find.text('Yorumlar (0)'), findsOneWidget);
     await tester.enterText(
       find.byKey(const Key('announcement_comment_input')),
       'Harika haber, oradayız!',
@@ -106,7 +106,7 @@ void main() {
     await tester.tap(find.byKey(const Key('announcement_comment_send')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Yorumlar (3)'), findsOneWidget);
+    expect(find.text('Yorumlar (1)'), findsOneWidget);
     expect(find.text('Harika haber, oradayız!'), findsOneWidget);
   });
 }

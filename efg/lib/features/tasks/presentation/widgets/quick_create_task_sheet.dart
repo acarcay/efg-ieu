@@ -3,13 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/date_utils.dart';
+import '../../../auth/application/auth_controller.dart';
 import '../../application/tasks_controller.dart';
+import '../../domain/task_item.dart';
 
-/// Modal bottom sheet for Quick Task Creation (Title, Team dropdown, Priority selector, Date picker).
+/// Modal bottom sheet for creating or editing a club task.
 class QuickCreateTaskSheet extends ConsumerStatefulWidget {
-  const QuickCreateTaskSheet({super.key});
+  const QuickCreateTaskSheet({super.key, this.initialTask});
+
+  final TaskItem? initialTask;
 
   @override
   ConsumerState<QuickCreateTaskSheet> createState() => _QuickCreateTaskSheetState();
@@ -17,16 +22,36 @@ class QuickCreateTaskSheet extends ConsumerStatefulWidget {
 
 class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
   final _formKey = GlobalKey<FormState>();
-  final _titleController = TextEditingController();
+  late final TextEditingController _titleController =
+      TextEditingController(text: widget.initialTask?.title ?? '');
+  late final TextEditingController _descriptionController =
+      TextEditingController(text: widget.initialTask?.description ?? '');
+  late final TextEditingController _assigneeController = TextEditingController(
+    text: widget.initialTask?.assigneeName ??
+        ref.read(authControllerProvider).user?.fullName ??
+        '',
+  );
 
-  TeamCategory _team = TeamCategory.software;
-  Priority _priority = Priority.medium;
-  late DateTime _dueDate = DateTime.now();
+  late TeamCategory _team = widget.initialTask?.team ?? TeamCategory.socialMedia;
+  late Priority _priority = widget.initialTask?.priority ?? Priority.medium;
+  late DateTime _dueDate = widget.initialTask?.dueDate ?? DateTime.now();
   bool _submitting = false;
+
+  bool get _isEditing => widget.initialTask != null;
+
+  List<TeamCategory> get _teamOptions {
+    final options = List<TeamCategory>.of(TeamCategory.activeClubTeams);
+    if (!options.contains(_team)) {
+      options.insert(0, _team);
+    }
+    return options;
+  }
 
   @override
   void dispose() {
     _titleController.dispose();
+    _descriptionController.dispose();
+    _assigneeController.dispose();
     super.dispose();
   }
 
@@ -47,13 +72,38 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
     if (!_formKey.currentState!.validate() || _submitting) return;
     setState(() => _submitting = true);
     try {
-      await ref.read(tasksControllerProvider.notifier).createTask(
-            title: _titleController.text,
-            team: _team,
-            priority: _priority,
-            dueDate: _dueDate,
-          );
+      if (_isEditing) {
+        await ref.read(tasksControllerProvider.notifier).updateTask(
+              taskId: widget.initialTask!.id,
+              title: _titleController.text,
+              team: _team,
+              priority: _priority,
+              dueDate: _dueDate,
+              description: _descriptionController.text,
+              assigneeName: _assigneeController.text,
+            );
+      } else {
+        await ref.read(tasksControllerProvider.notifier).createTask(
+              title: _titleController.text,
+              team: _team,
+              priority: _priority,
+              dueDate: _dueDate,
+              description: _descriptionController.text,
+              assigneeName: _assigneeController.text,
+            );
+      }
       if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(ApiException.from(e).message),
+              backgroundColor: AppColors.high,
+            ),
+          );
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -61,7 +111,9 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
@@ -78,15 +130,18 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Yeni Görev Oluştur', style: textTheme.titleLarge),
+              Text(
+                _isEditing ? 'Görevi Düzenle' : 'Yeni Görev Oluştur',
+                style: textTheme.titleLarge,
+              ),
               const SizedBox(height: AppSpacing.lg),
               TextFormField(
                 key: const Key('create_task_title'),
                 controller: _titleController,
-                textInputAction: TextInputAction.done,
+                textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(
                   labelText: 'Görev Başlığı',
-                  hintText: 'Örn. Etkinlik web sayfasını tamamla',
+                  hintText: 'Örn. Etkinlik duyuru görsellerini hazırla',
                   prefixIcon: Icon(LucideIcons.squareCheckBig, size: 20),
                 ),
                 validator: (value) {
@@ -106,7 +161,7 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
                   prefixIcon: Icon(LucideIcons.users, size: 20),
                 ),
                 items: [
-                  for (final category in TeamCategory.values)
+                  for (final category in _teamOptions)
                     DropdownMenuItem(
                       value: category,
                       child: Text(category.label),
@@ -117,7 +172,30 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
                 },
               ),
               const SizedBox(height: AppSpacing.md),
-              Text('Öncelik', style: textTheme.labelLarge?.copyWith(color: AppColors.textTitle)),
+              TextFormField(
+                key: const Key('create_task_assignee'),
+                controller: _assigneeController,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(
+                  labelText: 'Atanan Kişi',
+                  hintText: 'Örn. Sıla Yılmaz',
+                  prefixIcon: Icon(LucideIcons.userCheck, size: 20),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              TextFormField(
+                key: const Key('create_task_description'),
+                controller: _descriptionController,
+                maxLines: 2,
+                textInputAction: TextInputAction.done,
+                decoration: const InputDecoration(
+                  labelText: 'Açıklama (isteğe bağlı)',
+                  hintText: 'Görev detaylarını buraya yazın...',
+                  prefixIcon: Icon(LucideIcons.alignLeft, size: 20),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text('Öncelik', style: textTheme.labelLarge?.copyWith(color: colorScheme.onSurface)),
               const SizedBox(height: AppSpacing.xs),
               Row(
                 children: [
@@ -134,7 +212,7 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              Text('Son Tarih', style: textTheme.labelLarge?.copyWith(color: AppColors.textTitle)),
+              Text('Son Tarih', style: textTheme.labelLarge?.copyWith(color: colorScheme.onSurface)),
               const SizedBox(height: AppSpacing.xs),
               InkWell(
                 key: const Key('create_task_date'),
@@ -151,7 +229,7 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
                         child: Text(
                           DateUtilsX.fullDate(_dueDate),
                           overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodyMedium?.copyWith(color: AppColors.textTitle),
+                          style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface),
                         ),
                       ),
                       Text(
@@ -175,7 +253,7 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
                         height: 22,
                         child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
                       )
-                    : const Text('Görev Oluştur'),
+                    : Text(_isEditing ? 'Değişiklikleri Kaydet' : 'Görev Oluştur'),
               ),
             ],
           ),
@@ -198,9 +276,12 @@ class _PriorityChoiceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
     final fg = priority.color.foreground;
-    final bg = selected ? priority.color.background : AppColors.divider;
+    final bg = selected
+        ? priority.color.background
+        : theme.colorScheme.outlineVariant;
 
     return Material(
       color: bg,
@@ -228,7 +309,7 @@ class _PriorityChoiceChip extends StatelessWidget {
                   priority.label,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.labelMedium?.copyWith(
-                    color: selected ? fg : AppColors.textBody,
+                    color: selected ? fg : theme.colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

@@ -15,68 +15,62 @@ final homeRepositoryProvider = Provider<HomeRepository>((ref) {
   return SupabaseHomeRepository(
     ref.watch(supabaseClientProvider),
     ref.watch(tasksRepositoryProvider),
-    MockHomeRepository(latency: Duration.zero),
   );
 });
 
 /// Supabase-backed Home Dashboard repository.
 ///
-/// Aggregates live task metrics and unread notifications from PostgreSQL,
-/// falling back to [_fallback] if Supabase is unreachable or paused.
+/// Aggregates live task metrics and unread notifications directly from PostgreSQL.
 class SupabaseHomeRepository implements HomeRepository {
-  SupabaseHomeRepository(this._supabase, this._tasksRepository, this._fallback);
+  SupabaseHomeRepository(this._supabase, this._tasksRepository);
 
   final SupabaseClient _supabase;
   final TasksRepository _tasksRepository;
-  final MockHomeRepository _fallback;
 
   @override
   Future<HomeDashboardData> fetchDashboard() {
-    return withSupabaseFallback(
-      () async {
-        final tasks = await _tasksRepository.fetchTasks();
-        final now = DateTime.now();
-        final today = DateTime(now.year, now.month, now.day);
+    return runSupabaseCall(() async {
+      final tasks = await _tasksRepository.fetchTasks();
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
 
-        final activeTasks = tasks.where((t) => !t.isCompleted).toList();
-        final todayTasks = activeTasks.where((t) {
-          final d = DateTime(t.dueDate.year, t.dueDate.month, t.dueDate.day);
-          return d == today;
-        }).toList();
-        final overdueTasks = activeTasks.where((t) {
-          final d = DateTime(t.dueDate.year, t.dueDate.month, t.dueDate.day);
-          return d.isBefore(today);
-        }).toList();
-        final completedTasks = tasks.where((t) => t.isCompleted).toList();
+      final activeTasks = tasks.where((t) => !t.isCompleted).toList();
+      final todayTasks = activeTasks.where((t) {
+        final d = DateTime(t.dueDate.year, t.dueDate.month, t.dueDate.day);
+        return d == today;
+      }).toList();
+      final overdueTasks = activeTasks.where((t) {
+        final d = DateTime(t.dueDate.year, t.dueDate.month, t.dueDate.day);
+        return d.isBefore(today);
+      }).toList();
+      final completedTasks = tasks.where((t) => t.isCompleted).toList();
 
-        final upcoming = activeTasks
-            .where((t) {
-              final d = DateTime(t.dueDate.year, t.dueDate.month, t.dueDate.day);
-              return !d.isBefore(today);
-            })
-            .take(3)
-            .toList();
+      final upcoming = activeTasks
+          .where((t) {
+            final d = DateTime(t.dueDate.year, t.dueDate.month, t.dueDate.day);
+            return !d.isBefore(today);
+          })
+          .take(3)
+          .toList();
 
-        var unreadNotificationsCount = 0;
-        try {
-          final unreadRows = await _supabase
-              .from('notifications')
-              .select('id')
-              .eq('is_unread', true);
-          unreadNotificationsCount = (unreadRows as List<dynamic>).length;
-        } catch (_) {}
+      var unreadNotificationsCount = 0;
+      try {
+        final unreadRows = await _supabase
+            .from('notifications')
+            .select('id')
+            .eq('is_unread', true);
+        unreadNotificationsCount = (unreadRows as List<dynamic>).length;
+      } catch (_) {}
 
-        return HomeDashboardData(
-          activeTasksCount: activeTasks.isEmpty ? 12 : tasks.length,
-          todayTasksCount: todayTasks.length,
-          overdueTasksCount: overdueTasks.length,
-          completedTasksCount: completedTasks.isEmpty ? 8 : completedTasks.length,
-          unreadNotificationsCount: unreadNotificationsCount,
-          upcomingTasks: upcoming.isEmpty ? activeTasks.take(3).toList() : upcoming,
-        );
-      },
-      _fallback.fetchDashboard,
-    );
+      return HomeDashboardData(
+        activeTasksCount: activeTasks.length,
+        todayTasksCount: todayTasks.length,
+        overdueTasksCount: overdueTasks.length,
+        completedTasksCount: completedTasks.length,
+        unreadNotificationsCount: unreadNotificationsCount,
+        upcomingTasks: upcoming,
+      );
+    });
   }
 
   @override
@@ -84,8 +78,5 @@ class SupabaseHomeRepository implements HomeRepository {
     required String taskId,
     required bool isCompleted,
   }) =>
-      withSupabaseFallback(
-        () => _tasksRepository.toggleTaskStatus(taskId: taskId, isCompleted: isCompleted),
-        () => _fallback.toggleTaskCompletion(taskId: taskId, isCompleted: isCompleted),
-      );
+      _tasksRepository.toggleTaskStatus(taskId: taskId, isCompleted: isCompleted);
 }

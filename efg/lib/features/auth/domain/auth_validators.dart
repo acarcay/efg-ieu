@@ -10,6 +10,16 @@ abstract final class AuthValidators {
 
   static const int minPasswordLength = 6;
 
+  static String? fullName(String? value) {
+    final v = value?.trim() ?? '';
+    if (v.isEmpty) return 'Ad soyad gerekli.';
+    final parts = v.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.length < 2 || v.length < 4) {
+      return 'Lütfen adınızı ve soyadınızı girin.';
+    }
+    return null;
+  }
+
   static String? email(String? value) {
     final v = value?.trim() ?? '';
     if (v.isEmpty) return 'E-posta adresi gerekli.';
@@ -24,6 +34,13 @@ abstract final class AuthValidators {
     final v = value ?? '';
     if (v.isEmpty) return 'Şifre gerekli.';
     if (v.length < minPasswordLength) return 'Şifre en az $minPasswordLength karakter olmalı.';
+    return null;
+  }
+
+  static String? confirmPassword(String? value, String password) {
+    final v = value ?? '';
+    if (v.isEmpty) return 'Şifre tekrarı gerekli.';
+    if (v != password) return 'Şifreler eşleşmiyor.';
     return null;
   }
 }

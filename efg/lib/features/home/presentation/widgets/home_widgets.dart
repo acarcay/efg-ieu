@@ -327,15 +327,17 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
 
     return ScaleTap(
       onTap: onTap,
       child: Material(
-        color: AppColors.surface,
+        color: colorScheme.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16.0),
-          side: const BorderSide(color: AppColors.divider),
+          side: BorderSide(color: colorScheme.outlineVariant),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
@@ -389,7 +391,9 @@ class UpcomingTaskTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
     final dueLabel = DateUtilsX.relativeDay(task.dueDate);
     final dueColor = switch (dueLabel) {
       'Bugün' => AppColors.high,
@@ -398,10 +402,10 @@ class UpcomingTaskTile extends StatelessWidget {
     };
 
     return Material(
-      color: AppColors.surface,
+      color: colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.0),
-        side: const BorderSide(color: AppColors.divider),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16.0),
@@ -433,7 +437,7 @@ class UpcomingTaskTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.titleSmall?.copyWith(
                         decoration: task.isCompleted ? TextDecoration.lineThrough : null,
-                        color: task.isCompleted ? AppColors.textMuted : AppColors.textTitle,
+                        color: task.isCompleted ? AppColors.textMuted : colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 6),

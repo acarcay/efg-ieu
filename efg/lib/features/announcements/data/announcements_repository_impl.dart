@@ -11,34 +11,27 @@ import 'mock_announcements_repository.dart';
 
 final announcementsRepositoryProvider = Provider<AnnouncementsRepository>((ref) {
   if (AppConfig.useMockApi) return MockAnnouncementsRepository();
-  return SupabaseAnnouncementsRepository(
-    ref.watch(supabaseClientProvider),
-    MockAnnouncementsRepository(latency: Duration.zero),
-  );
+  return SupabaseAnnouncementsRepository(ref.watch(supabaseClientProvider));
 });
 
-/// Supabase PostgreSQL implementation for club announcements (`announcements`).
+/// Supabase PostgreSQL implementation for club announcements & comments.
 class SupabaseAnnouncementsRepository implements AnnouncementsRepository {
-  SupabaseAnnouncementsRepository(this._supabase, this._fallback);
+  SupabaseAnnouncementsRepository(this._supabase);
 
   final SupabaseClient _supabase;
-  final MockAnnouncementsRepository _fallback;
 
   @override
   Future<List<Announcement>> fetchAnnouncements() {
-    return withSupabaseFallback(
-      () async {
-        final rows = await _supabase
-            .from('announcements')
-            .select()
-            .order('created_at', ascending: false);
+    return runSupabaseCall(() async {
+      final rows = await _supabase
+          .from('announcements')
+          .select()
+          .order('created_at', ascending: false);
 
-        return (rows as List<dynamic>)
-            .map((row) => _mapRow(row as Map<String, dynamic>))
-            .toList();
-      },
-      _fallback.fetchAnnouncements,
-    );
+      return (rows as List<dynamic>)
+          .map((row) => _mapRow(row as Map<String, dynamic>))
+          .toList();
+    });
   }
 
   @override
@@ -46,24 +39,21 @@ class SupabaseAnnouncementsRepository implements AnnouncementsRepository {
     required String announcementId,
     required bool isLiked,
   }) {
-    return withSupabaseFallback(
-      () async {
-        final current = await _supabase
-            .from('announcements')
-            .select('likes_count')
-            .eq('id', announcementId)
-            .maybeSingle();
+    return runSupabaseCall(() async {
+      final current = await _supabase
+          .from('announcements')
+          .select('likes_count')
+          .eq('id', announcementId)
+          .maybeSingle();
 
-        final currentLikes = (current?['likes_count'] as int?) ?? 0;
-        final nextLikes = (currentLikes + (isLiked ? 1 : -1)).clamp(0, 99999);
+      final currentLikes = (current?['likes_count'] as int?) ?? 0;
+      final nextLikes = (currentLikes + (isLiked ? 1 : -1)).clamp(0, 99999);
 
-        await _supabase.from('announcements').update({
-          'is_liked': isLiked,
-          'likes_count': nextLikes,
-        }).eq('id', announcementId);
-      },
-      () => _fallback.toggleLike(announcementId: announcementId, isLiked: isLiked),
-    );
+      await _supabase.from('announcements').update({
+        'is_liked': isLiked,
+        'likes_count': nextLikes,
+      }).eq('id', announcementId);
+    });
   }
 
   @override
@@ -74,43 +64,79 @@ class SupabaseAnnouncementsRepository implements AnnouncementsRepository {
     required AnnouncementCategory category,
     required bool isImportant,
   }) {
-    return withSupabaseFallback(
-      () async {
-        final id = 'ann-${DateTime.now().millisecondsSinceEpoch}';
-        final dateLabel = DateUtilsX.fullDate(DateTime.now());
-        final cleanDept = authorDepartment.trim().isEmpty ? 'Yönetim' : authorDepartment.trim();
+    return runSupabaseCall(() async {
+      final id = 'ann-${DateTime.now().millisecondsSinceEpoch}';
+      final dateLabel = DateUtilsX.fullDate(DateTime.now());
+      final cleanDept = authorDepartment.trim().isEmpty ? 'Yönetim' : authorDepartment.trim();
 
-        await _supabase.from('announcements').insert({
-          'id': id,
-          'title': title.trim(),
-          'content': content.trim(),
-          'date_label': dateLabel,
-          'author_department': cleanDept,
-          'category': category.name,
-          'is_important': isImportant,
-          'likes_count': 0,
-          'comments_count': 0,
-          'is_liked': false,
-        });
+      await _supabase.from('announcements').insert({
+        'id': id,
+        'title': title.trim(),
+        'content': content.trim(),
+        'date_label': dateLabel,
+        'author_department': cleanDept,
+        'category': category.name,
+        'is_important': isImportant,
+        'likes_count': 0,
+        'comments_count': 0,
+        'is_liked': false,
+      });
 
-        return Announcement(
-          id: id,
-          title: title.trim(),
-          content: content.trim(),
-          dateLabel: dateLabel,
-          authorDepartment: cleanDept,
-          category: category,
-          isImportant: isImportant,
-        );
-      },
-      () => _fallback.createAnnouncement(
-        title: title,
-        content: content,
-        authorDepartment: authorDepartment,
+      return Announcement(
+        id: id,
+        title: title.trim(),
+        content: content.trim(),
+        dateLabel: dateLabel,
+        authorDepartment: cleanDept,
         category: category,
         isImportant: isImportant,
-      ),
-    );
+      );
+    });
+  }
+
+  @override
+  Future<List<AnnouncementComment>> fetchComments(String announcementId) {
+    return runSupabaseCall(() async {
+      final rows = await _supabase
+          .from('announcement_comments')
+          .select()
+          .eq('announcement_id', announcementId)
+          .order('created_at', ascending: true);
+
+      return (rows as List<dynamic>)
+          .map((row) => _mapCommentRow(row as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  @override
+  Future<AnnouncementComment> addComment({
+    required String announcementId,
+    required String authorName,
+    required String content,
+  }) {
+    return runSupabaseCall(() async {
+      final id = 'cmt-${DateTime.now().millisecondsSinceEpoch}';
+      final cleanAuthor = authorName.trim().isEmpty ? 'Kulüp Üyesi' : authorName.trim();
+      final cleanContent = content.trim();
+      final userId = _supabase.auth.currentUser?.id;
+
+      await _supabase.from('announcement_comments').insert({
+        'id': id,
+        'announcement_id': announcementId,
+        'author_id': userId,
+        'author_name': cleanAuthor,
+        'content': cleanContent,
+      });
+
+      return AnnouncementComment(
+        id: id,
+        announcementId: announcementId,
+        authorName: cleanAuthor,
+        content: cleanContent,
+        createdAt: DateTime.now(),
+      );
+    });
   }
 
   static Announcement _mapRow(Map<String, dynamic> row) {
@@ -128,6 +154,17 @@ class SupabaseAnnouncementsRepository implements AnnouncementsRepository {
       likesCount: row['likes_count'] as int? ?? 0,
       commentsCount: row['comments_count'] as int? ?? 0,
       isLiked: row['is_liked'] as bool? ?? false,
+    );
+  }
+
+  static AnnouncementComment _mapCommentRow(Map<String, dynamic> row) {
+    final createdRaw = row['created_at'] as String?;
+    return AnnouncementComment(
+      id: row['id'] as String,
+      announcementId: row['announcement_id'] as String,
+      authorName: row['author_name'] as String? ?? 'Kulüp Üyesi',
+      content: row['content'] as String? ?? '',
+      createdAt: createdRaw != null ? DateTime.parse(createdRaw).toLocal() : DateTime.now(),
     );
   }
 }

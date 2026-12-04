@@ -63,7 +63,8 @@ class TeamProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
     final clamped = (percent.clamp(0, 100)) / 100.0;
 
     return CircularPercentIndicator(
@@ -71,12 +72,12 @@ class TeamProgressRing extends StatelessWidget {
       lineWidth: 4.5,
       percent: clamped,
       progressColor: color,
-      backgroundColor: AppColors.divider,
+      backgroundColor: theme.colorScheme.outlineVariant,
       circularStrokeCap: CircularStrokeCap.round,
       center: Text(
         '$percent%',
         style: textTheme.labelMedium?.copyWith(
-          color: AppColors.textTitle,
+          color: theme.colorScheme.onSurface,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -184,13 +185,15 @@ class TeamCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
 
     return Material(
-      color: AppColors.surface,
+      color: colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.0),
-        side: const BorderSide(color: AppColors.divider),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16.0),
@@ -303,7 +306,7 @@ class TeamMemberTile extends StatelessWidget {
           ),
           IconButton(
             key: Key('member_message_${member.id}'),
-            tooltip: 'Mesaj gönder',
+            tooltip: 'E-postayı kopyala',
             icon: const Icon(LucideIcons.mail, size: 18, color: AppColors.textMuted),
             onPressed: onMessageTap,
           ),
@@ -314,7 +317,6 @@ class TeamMemberTile extends StatelessWidget {
             onSelected: onMenuAction,
             itemBuilder: (context) => const [
               PopupMenuItem(value: 'profile', child: Text('Profili Görüntüle')),
-              PopupMenuItem(value: 'role', child: Text('Rol Değiştir')),
             ],
           ),
         ],

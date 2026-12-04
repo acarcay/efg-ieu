@@ -10,34 +10,27 @@ import 'mock_calendar_repository.dart';
 
 final calendarRepositoryProvider = Provider<CalendarRepository>((ref) {
   if (AppConfig.useMockApi) return MockCalendarRepository();
-  return SupabaseCalendarRepository(
-    ref.watch(supabaseClientProvider),
-    MockCalendarRepository(latency: Duration.zero),
-  );
+  return SupabaseCalendarRepository(ref.watch(supabaseClientProvider));
 });
 
 /// Supabase PostgreSQL implementation for calendar events (`calendar_events`).
 class SupabaseCalendarRepository implements CalendarRepository {
-  SupabaseCalendarRepository(this._supabase, this._fallback);
+  SupabaseCalendarRepository(this._supabase);
 
   final SupabaseClient _supabase;
-  final MockCalendarRepository _fallback;
 
   @override
   Future<List<CalendarEvent>> fetchEvents() {
-    return withSupabaseFallback(
-      () async {
-        final rows = await _supabase
-            .from('calendar_events')
-            .select()
-            .order('event_date', ascending: true);
+    return runSupabaseCall(() async {
+      final rows = await _supabase
+          .from('calendar_events')
+          .select()
+          .order('event_date', ascending: true);
 
-        return (rows as List<dynamic>)
-            .map((row) => _mapRow(row as Map<String, dynamic>))
-            .toList();
-      },
-      _fallback.fetchEvents,
-    );
+      return (rows as List<dynamic>)
+          .map((row) => _mapRow(row as Map<String, dynamic>))
+          .toList();
+    });
   }
 
   @override
@@ -48,38 +41,29 @@ class SupabaseCalendarRepository implements CalendarRepository {
     required String subtitle,
     EventAccent accent = EventAccent.orange,
   }) {
-    return withSupabaseFallback(
-      () async {
-        final id = 'evt-${DateTime.now().millisecondsSinceEpoch}';
-        final normalizedDate = DateTime(date.year, date.month, date.day);
-        final cleanTime = timeLabel.trim().isEmpty ? 'Tüm gün' : timeLabel.trim();
+    return runSupabaseCall(() async {
+      final id = 'evt-${DateTime.now().millisecondsSinceEpoch}';
+      final normalizedDate = DateTime(date.year, date.month, date.day);
+      final cleanTime = timeLabel.trim().isEmpty ? 'Tüm gün' : timeLabel.trim();
 
-        await _supabase.from('calendar_events').insert({
-          'id': id,
-          'title': title.trim(),
-          'event_date': normalizedDate.toIso8601String(),
-          'time_label': cleanTime,
-          'subtitle': subtitle.trim(),
-          'accent': accent.name,
-        });
+      await _supabase.from('calendar_events').insert({
+        'id': id,
+        'title': title.trim(),
+        'event_date': normalizedDate.toIso8601String(),
+        'time_label': cleanTime,
+        'subtitle': subtitle.trim(),
+        'accent': accent.name,
+      });
 
-        return CalendarEvent(
-          id: id,
-          title: title.trim(),
-          date: normalizedDate,
-          timeLabel: cleanTime,
-          subtitle: subtitle.trim(),
-          accent: accent,
-        );
-      },
-      () => _fallback.createEvent(
-        title: title,
-        date: date,
-        timeLabel: timeLabel,
-        subtitle: subtitle,
+      return CalendarEvent(
+        id: id,
+        title: title.trim(),
+        date: normalizedDate,
+        timeLabel: cleanTime,
+        subtitle: subtitle.trim(),
         accent: accent,
-      ),
-    );
+      );
+    });
   }
 
   static CalendarEvent _mapRow(Map<String, dynamic> row) {

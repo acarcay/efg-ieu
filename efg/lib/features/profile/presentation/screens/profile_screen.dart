@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../../auth/data/mock_auth_repository.dart';
@@ -35,7 +36,7 @@ class ProfileScreen extends ConsumerWidget {
     final themeLabel = themeMode == ThemeMode.dark ? 'Koyu' : 'Açık';
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -103,6 +104,15 @@ class ProfileScreen extends ConsumerWidget {
                       iconBgColor: AppColors.lowBg,
                       title: 'Yardım & Destek',
                       onTap: () => _showHelpSupportSheet(context),
+                    ),
+                    const Divider(height: 1, indent: 56),
+                    _SettingsMenuTile(
+                      tileKey: const Key('profile_menu_privacy'),
+                      icon: LucideIcons.shieldCheck,
+                      iconColor: AppColors.primary,
+                      iconBgColor: AppColors.primaryLight,
+                      title: 'Gizlilik Politikası & KVKK',
+                      onTap: () => _showPrivacyPolicySheet(context),
                     ),
                     const Divider(height: 1, indent: 56),
                     _SettingsMenuTile(
@@ -258,18 +268,28 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.lg),
               ElevatedButton(
                 key: const Key('profile_edit_save_button'),
-                onPressed: () {
+                onPressed: () async {
                   final nextName = nameController.text.trim();
                   final nextRole = roleController.text.trim();
-                  if (nextName.isNotEmpty) {
-                    ref.read(authControllerProvider.notifier).updateUser(
-                          user.copyWith(
-                            fullName: nextName,
-                            title: nextRole.isEmpty ? user.title : nextRole,
+                  if (nextName.isEmpty) return;
+                  try {
+                    await ref.read(authControllerProvider.notifier).updateProfile(
+                          fullName: nextName,
+                          title: nextRole.isEmpty ? user.title : nextRole,
+                        );
+                    if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(ApiException.from(e).message),
+                            backgroundColor: AppColors.high,
                           ),
                         );
+                    }
                   }
-                  Navigator.of(sheetContext).pop();
                 },
                 child: const Text('Kaydet'),
               ),
@@ -436,6 +456,68 @@ class ProfileScreen extends ConsumerWidget {
       },
     );
   }
+
+  void _showPrivacyPolicySheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final textTheme = Theme.of(sheetContext).textTheme;
+        return DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.65,
+          minChildSize: 0.45,
+          maxChildSize: 0.9,
+          builder: (_, scrollController) => ListView(
+            controller: scrollController,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.xl,
+            ),
+            children: [
+              Text('Gizlilik Politikası & KVKK', style: textTheme.titleLarge),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                'IEU Engineering for Good mobil uygulaması, yalnızca İzmir Ekonomi Üniversitesi '
+                'öğrenci kulübü üyelerinin kulüp içi görev, takvim, takım ve duyuru süreçlerini '
+                'yönetmesi amacıyla kullanılır.',
+                style: textTheme.bodyMedium,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text('Toplanan Veriler', style: textTheme.titleSmall),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                '• Kurumsal üniversite e-posta adresi (@ieu.edu.tr / @std.ieu.edu.tr)\n'
+                '• Ad Soyad ve kulüp içi rol/takım bilgileri\n'
+                '• Kulüp içi görev, duyuru ve yorum kayıtları',
+                style: textTheme.bodyMedium,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text('Veri Güvenliği ve Paylaşım', style: textTheme.titleSmall),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Verileriniz şifreli bağlantı (HTTPS/TLS) üzerinden Avrupa bölgesi (eu-central-1) '
+                'Supabase sunucularında saklanır. Üçüncü taraflarla reklam veya ticari amaçla '
+                'paylaşılmaz.',
+                style: textTheme.bodyMedium,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text('Hesap ve Veri Silme Hakkı', style: textTheme.titleSmall),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'KVKK kapsamındaki haklarınız doğrultusunda Profil ekranındaki "Hesabı Sil" '
+                'seçeneği ile hesabınızı ve profil verilerinizi dilediğiniz zaman kalıcı olarak '
+                'silebilirsiniz.',
+                style: textTheme.bodyMedium,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _ProfileGradientHeader extends StatelessWidget {
@@ -566,6 +648,9 @@ class _FloatingStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
       key: const Key('profile_stats_card'),
       padding: const EdgeInsets.symmetric(
@@ -573,12 +658,12 @@ class _FloatingStatsCard extends StatelessWidget {
         vertical: AppSpacing.md,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: colorScheme.surface,
         borderRadius: AppRadius.card,
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: colorScheme.outlineVariant),
         boxShadow: [
           BoxShadow(
-            color: AppColors.textTitle.withValues(alpha: 0.08),
+            color: Colors.black.withValues(alpha: theme.brightness == Brightness.dark ? 0.28 : 0.08),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -594,7 +679,7 @@ class _FloatingStatsCard extends StatelessWidget {
                 valueColor: AppColors.primary,
               ),
             ),
-            const VerticalDivider(width: 1, thickness: 1, color: AppColors.divider),
+            VerticalDivider(width: 1, thickness: 1, color: colorScheme.outlineVariant),
             Expanded(
               child: _StatColumn(
                 value: '${stats.completedTasks}',
@@ -602,7 +687,7 @@ class _FloatingStatsCard extends StatelessWidget {
                 valueColor: AppColors.low,
               ),
             ),
-            const VerticalDivider(width: 1, thickness: 1, color: AppColors.divider),
+            VerticalDivider(width: 1, thickness: 1, color: colorScheme.outlineVariant),
             Expanded(
               child: _StatColumn(
                 value: '${stats.teamsCount}',
@@ -610,11 +695,11 @@ class _FloatingStatsCard extends StatelessWidget {
                 valueColor: TeamCategory.humanResources.color.foreground,
               ),
             ),
-            const VerticalDivider(width: 1, thickness: 1, color: AppColors.divider),
+            VerticalDivider(width: 1, thickness: 1, color: colorScheme.outlineVariant),
             Expanded(
               child: _StatColumn(
                 value: stats.tenureLabel,
-                label: 'Kulüpte',
+                label: 'Rol',
                 valueColor: AppColors.medium,
               ),
             ),
@@ -694,8 +779,9 @@ class _SettingsMenuTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final titleColor = isDestructive ? AppColors.high : AppColors.textTitle;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final titleColor = isDestructive ? AppColors.high : theme.colorScheme.onSurface;
 
     return ListTile(
       key: tileKey,

@@ -98,7 +98,7 @@ class _CreateTeamSheetState extends ConsumerState<_CreateTeamSheet> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _descController = TextEditingController();
-  TeamCategory _category = TeamCategory.software;
+  TeamCategory _category = TeamCategory.socialMedia;
   bool _submitting = false;
 
   @override
@@ -165,7 +165,7 @@ class _CreateTeamSheetState extends ConsumerState<_CreateTeamSheet> {
                   prefixIcon: Icon(LucideIcons.layers, size: 20),
                 ),
                 items: [
-                  for (final cat in TeamCategory.values)
+                  for (final cat in TeamCategory.activeClubTeams)
                     DropdownMenuItem(value: cat, child: Text(cat.label)),
                 ],
                 onChanged: (v) {

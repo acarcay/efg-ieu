@@ -78,6 +78,15 @@ class AnnouncementsController extends AsyncNotifier<List<Announcement>> {
     return created;
   }
 
+  void incrementCommentCount(String announcementId) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData([
+      for (final a in current)
+        if (a.id == announcementId) a.copyWith(commentsCount: a.commentsCount + 1) else a,
+    ]);
+  }
+
   static List<Announcement> filterAnnouncements(
     List<Announcement> all,
     AnnouncementFilter filter,

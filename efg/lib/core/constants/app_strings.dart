@@ -13,6 +13,7 @@ abstract final class AppStrings {
 
   // Screens
   static const String login = 'Giriş Yap';
+  static const String register = 'Kayıt Ol';
   static const String myTasks = 'Görevlerim';
   static const String calendar = 'Takvim';
   static const String notifications = 'Bildirimler';

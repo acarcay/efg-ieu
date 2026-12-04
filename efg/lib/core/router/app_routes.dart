@@ -3,10 +3,11 @@ abstract final class AppRoutes {
   // Auth
   static const String splash = '/splash';
   static const String login = '/login';
+  static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
 
   /// Routes reachable without a session.
-  static const Set<String> public = {login, forgotPassword};
+  static const Set<String> public = {login, register, forgotPassword};
 
   // Shell branches
   static const String home = '/home';

@@ -21,16 +21,18 @@ class AnnouncementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
     final iconColor = announcement.isImportant ? const Color(0xFFF97316) : AppColors.primary;
     final iconBg = announcement.isImportant ? const Color(0xFFFFF1E8) : AppColors.primaryLight;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16.0),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,7 +92,7 @@ class AnnouncementCard extends StatelessWidget {
           Text(
             announcement.content,
             style: textTheme.bodyMedium?.copyWith(
-              color: AppColors.textBody,
+              color: colorScheme.onSurfaceVariant,
               height: 1.5,
             ),
           ),

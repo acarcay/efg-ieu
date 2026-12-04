@@ -175,8 +175,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     itemCount: sections.length,
                     itemBuilder: (context, sectionIndex) {
                       final section = sections[sectionIndex];
-                      final headerColor =
-                          section.isHighlighted ? AppColors.medium : AppColors.textTitle;
+                      final headerColor = section.isHighlighted
+                          ? AppColors.medium
+                          : Theme.of(context).colorScheme.onSurface;
 
                       return Padding(
                         padding: EdgeInsets.only(top: sectionIndex == 0 ? 0 : AppSpacing.lg),
@@ -294,10 +295,12 @@ class _FilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
 
     return Material(
-      color: selected ? AppColors.primary : AppColors.divider,
+      color: selected ? AppColors.primary : colorScheme.outlineVariant,
       shape: const StadiumBorder(),
       child: InkWell(
         customBorder: const StadiumBorder(),
@@ -308,7 +311,7 @@ class _FilterPill extends StatelessWidget {
             child: Text(
               label,
               style: textTheme.labelLarge?.copyWith(
-                color: selected ? Colors.white : AppColors.textBody,
+                color: selected ? Colors.white : colorScheme.onSurfaceVariant,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               ),
             ),

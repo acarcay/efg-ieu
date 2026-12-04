@@ -4,23 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/application/auth_controller.dart';
+import '../../application/announcements_controller.dart';
+import '../../data/announcements_repository_impl.dart';
 import '../../domain/announcement.dart';
 
-class _CommentItem {
-  const _CommentItem({
-    required this.author,
-    required this.timeLabel,
-    required this.text,
-  });
-
-  final String author;
-  final String timeLabel;
-  final String text;
-}
-
-/// Interactive comments bottom sheet for a club [Announcement].
+/// Interactive Supabase-backed comments bottom sheet for a club [Announcement].
 class AnnouncementCommentsSheet extends ConsumerStatefulWidget {
   const AnnouncementCommentsSheet({super.key, required this.announcement});
 
@@ -34,24 +25,40 @@ class AnnouncementCommentsSheet extends ConsumerStatefulWidget {
 class _AnnouncementCommentsSheetState
     extends ConsumerState<AnnouncementCommentsSheet> {
   final _commentController = TextEditingController();
-  late final List<_CommentItem> _comments;
+  List<AnnouncementComment> _comments = const [];
+  bool _loading = true;
+  bool _sending = false;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _comments = [
-      const _CommentItem(
-        author: 'Ali Demir',
-        timeLabel: '2 saat önce',
-        text: 'Bilgilendirme için teşekkürler, kesinlikle orada olacağım!',
-      ),
-      if (widget.announcement.commentsCount > 1)
-        const _CommentItem(
-          author: 'Zeynep Kaya',
-          timeLabel: '1 saat önce',
-          text: 'Takvimime ekledim, sunum öncesi görüşmek üzere.',
-        ),
-    ];
+    _loadComments();
+  }
+
+  Future<void> _loadComments() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final fetched = await ref
+          .read(announcementsRepositoryProvider)
+          .fetchComments(widget.announcement.id);
+      if (mounted) {
+        setState(() {
+          _comments = fetched;
+          _loading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = ApiException.from(e).message;
+          _loading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -60,27 +67,47 @@ class _AnnouncementCommentsSheetState
     super.dispose();
   }
 
-  void _sendComment() {
+  Future<void> _sendComment() async {
     final text = _commentController.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty || _sending) return;
 
     HapticFeedback.lightImpact();
-    final userName = ref.read(authControllerProvider).user?.fullName ?? 'Acar Acay';
+    final userName = ref.read(authControllerProvider).user?.fullName ?? 'Kulüp Üyesi';
     setState(() {
-      _comments.add(
-        _CommentItem(
-          author: userName,
-          timeLabel: 'Şimdi',
-          text: text,
-        ),
-      );
-      _commentController.clear();
+      _sending = true;
+      _error = null;
     });
+
+    try {
+      final created = await ref.read(announcementsRepositoryProvider).addComment(
+            announcementId: widget.announcement.id,
+            authorName: userName,
+            content: text,
+          );
+      ref
+          .read(announcementsControllerProvider.notifier)
+          .incrementCommentCount(widget.announcement.id);
+      if (mounted) {
+        setState(() {
+          _comments = [..._comments, created];
+          _commentController.clear();
+          _sending = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = ApiException.from(e).message;
+          _sending = false;
+        });
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
@@ -108,71 +135,92 @@ class _AnnouncementCommentsSheetState
           const SizedBox(height: AppSpacing.md),
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 260),
-            child: ListView.separated(
-              shrinkWrap: true,
-              itemCount: _comments.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-              itemBuilder: (context, index) {
-                final c = _comments[index];
-                final initial = c.author.isNotEmpty ? c.author[0].toUpperCase() : 'Ü';
-                return Container(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    borderRadius: AppRadius.input,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CircleAvatar(
-                        radius: 16,
-                        backgroundColor: AppColors.primaryLight,
+            child: _loading
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                    child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
+                  )
+                : _comments.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                         child: Text(
-                          initial,
-                          style: textTheme.labelMedium?.copyWith(
-                            color: AppColors.primaryDark,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          _error ?? 'Henüz yorum yok. İlk yorumu sen yaz!',
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      )
+                    : ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: _comments.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                        itemBuilder: (context, index) {
+                          final c = _comments[index];
+                          final initial = c.authorName.isNotEmpty
+                              ? c.authorName[0].toUpperCase()
+                              : 'Ü';
+                          return Container(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.surface,
+                              borderRadius: AppRadius.input,
+                              border: Border.all(color: theme.colorScheme.outlineVariant),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Flexible(
+                                CircleAvatar(
+                                  radius: 16,
+                                  backgroundColor: AppColors.primaryLight,
                                   child: Text(
-                                    c.author,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: textTheme.titleSmall,
+                                    initial,
+                                    style: textTheme.labelMedium?.copyWith(
+                                      color: AppColors.primaryDark,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
-                                Text(
-                                  c.timeLabel,
-                                  style: textTheme.labelSmall?.copyWith(
-                                    color: AppColors.textMuted,
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              c.authorName,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: textTheme.titleSmall,
+                                            ),
+                                          ),
+                                          Text(
+                                            c.timeLabel,
+                                            style: textTheme.labelSmall?.copyWith(
+                                              color: AppColors.textMuted,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(c.content, style: textTheme.bodyMedium),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 4),
-                            Text(c.text, style: textTheme.bodyMedium),
-                          ],
-                        ),
+                          );
+                        },
                       ),
-                    ],
-                  ),
-                );
-              },
-            ),
           ),
+          if (_error != null && _comments.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              _error!,
+              style: textTheme.bodySmall?.copyWith(color: AppColors.high),
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
@@ -180,6 +228,7 @@ class _AnnouncementCommentsSheetState
                 child: TextField(
                   key: const Key('announcement_comment_input'),
                   controller: _commentController,
+                  enabled: !_sending,
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _sendComment(),
                   decoration: const InputDecoration(
@@ -199,8 +248,17 @@ class _AnnouncementCommentsSheetState
                   foregroundColor: Colors.white,
                   minimumSize: const Size(48, 48),
                 ),
-                onPressed: _sendComment,
-                icon: const Icon(LucideIcons.send, size: 18),
+                onPressed: _sending ? null : _sendComment,
+                icon: _sending
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Icon(LucideIcons.send, size: 18),
               ),
             ],
           ),

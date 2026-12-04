@@ -146,11 +146,13 @@ class MockTasksRepository implements TasksRepository {
     required Priority priority,
     required DateTime dueDate,
     String description = '',
+    String? assigneeName,
   }) async {
     if (latency > Duration.zero) {
       await Future<void>.delayed(const Duration(milliseconds: 150));
     }
     final list = List<TaskItem>.of(_cache ?? _seed());
+    final cleanAssignee = (assigneeName ?? '').trim();
     final created = TaskItem(
       id: 'task-${DateTime.now().millisecondsSinceEpoch}',
       title: title.trim(),
@@ -158,10 +160,44 @@ class MockTasksRepository implements TasksRepository {
       priority: priority,
       dueDate: DateTime(dueDate.year, dueDate.month, dueDate.day),
       description: description.trim(),
+      assigneeName: cleanAssignee.isEmpty ? 'Acar Acay' : cleanAssignee,
+      attachments: const [],
+      subtasks: const [],
     );
     list.insert(0, created);
     _cache = list;
     return created;
+  }
+
+  @override
+  Future<TaskItem> updateTask({
+    required String taskId,
+    required String title,
+    required TeamCategory team,
+    required Priority priority,
+    required DateTime dueDate,
+    required String description,
+    required String assigneeName,
+  }) async {
+    if (latency > Duration.zero) {
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+    }
+    final list = List<TaskItem>.of(_cache ?? _seed());
+    final index = list.indexWhere((t) => t.id == taskId);
+    if (index == -1) {
+      throw StateError('Task $taskId not found');
+    }
+    final updated = list[index].copyWith(
+      title: title.trim(),
+      team: team,
+      priority: priority,
+      dueDate: DateTime(dueDate.year, dueDate.month, dueDate.day),
+      description: description.trim(),
+      assigneeName: assigneeName.trim().isEmpty ? list[index].assigneeName : assigneeName.trim(),
+    );
+    list[index] = updated;
+    _cache = list;
+    return updated;
   }
 
   @override

@@ -91,10 +91,16 @@ class AuthController extends Notifier<AuthState> {
     state = const AuthState.unauthenticated();
   }
 
-  /// Updates the current authenticated user's profile fields locally.
-  void updateUser(AuthUser updatedUser) {
-    if (state.isAuthenticated) {
-      state = AuthState.authenticated(updatedUser);
+  /// Updates the current authenticated user's profile fields on Supabase and locally.
+  Future<void> updateProfile({required String fullName, String? title}) async {
+    final current = state.user;
+    if (!state.isAuthenticated || current == null) return;
+    final updated = await ref.read(authRepositoryProvider).updateProfile(
+          fullName: fullName,
+          title: current.canManageClub ? title : null,
+        );
+    if (ref.mounted) {
+      state = AuthState.authenticated(updated);
     }
   }
 

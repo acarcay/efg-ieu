@@ -36,16 +36,16 @@ void main() {
     expect(find.byKey(const Key('profile_edit_button')), findsOneWidget);
     expect(find.text('Düzenle'), findsOneWidget);
 
-    // 2. Floating Statistics Card (4 columns)
+    // 2. Floating Statistics Card (4 columns computed dynamically from live tasks & teams)
     expect(find.byKey(const Key('profile_stats_card')), findsOneWidget);
-    expect(find.text('12'), findsOneWidget);
+    expect(find.text('9'), findsOneWidget);
     expect(find.text('Aktif Görev'), findsOneWidget);
-    expect(find.text('28'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
     expect(find.text('Tamamlanan'), findsOneWidget);
-    expect(find.text('4'), findsOneWidget);
+    expect(find.text('6'), findsOneWidget);
     expect(find.text('Takım'), findsOneWidget);
-    expect(find.text('1 yıl'), findsOneWidget);
-    expect(find.text('Kulüpte'), findsOneWidget);
+    expect(find.text('Takım Başkanı'), findsOneWidget);
+    expect(find.text('Rol'), findsOneWidget);
 
     // 3. Settings Menu Options
     expect(find.byKey(const Key('profile_menu_info')), findsOneWidget);
@@ -60,6 +60,9 @@ void main() {
 
     expect(find.byKey(const Key('profile_menu_help')), findsOneWidget);
     expect(find.text('Yardım & Destek'), findsOneWidget);
+
+    expect(find.byKey(const Key('profile_menu_privacy')), findsOneWidget);
+    expect(find.text('Gizlilik Politikası & KVKK'), findsOneWidget);
 
     expect(find.byKey(const Key('profile_menu_logout')), findsOneWidget);
     expect(find.text('Çıkış Yap'), findsOneWidget);
@@ -116,7 +119,10 @@ void main() {
       (tester) async {
     await openProfileTab(tester);
 
-    await tester.tap(find.byKey(const Key('profile_menu_delete_account')));
+    final deleteTile = find.byKey(const Key('profile_menu_delete_account'));
+    await tester.ensureVisible(deleteTile);
+    await tester.pumpAndSettle();
+    await tester.tap(deleteTile);
     await tester.pumpAndSettle();
 
     expect(
@@ -132,7 +138,9 @@ void main() {
     expect(find.byKey(const Key('profile_gradient_header')), findsOneWidget);
 
     // Confirm deletes account and clears stored credentials
-    await tester.tap(find.byKey(const Key('profile_menu_delete_account')));
+    await tester.ensureVisible(deleteTile);
+    await tester.pumpAndSettle();
+    await tester.tap(deleteTile);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('delete_account_confirm_button')));
     await tester.pumpAndSettle();

@@ -53,6 +53,17 @@ enum TeamCategory {
 
   final String label;
   final TagColor color;
+
+  /// Active official teams shown in creation dropdowns.
+  static const List<TeamCategory> activeClubTeams = [
+    socialMedia,
+    events,
+    socialProjects,
+    partnerships,
+    auditBoard,
+    sponsorship,
+    management,
+  ];
 }
 
 /// Task priority levels with their accent colors.

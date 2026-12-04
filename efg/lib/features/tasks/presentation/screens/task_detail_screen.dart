@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -9,6 +10,7 @@ import '../../../../core/utils/date_utils.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../application/tasks_controller.dart';
 import '../../domain/task_item.dart';
+import '../widgets/quick_create_task_sheet.dart';
 
 class TaskDetailScreen extends ConsumerWidget {
   const TaskDetailScreen({super.key, required this.taskId});
@@ -18,13 +20,23 @@ class TaskDetailScreen extends ConsumerWidget {
   Future<void> _onMenuAction(BuildContext context, WidgetRef ref, String action, TaskItem task) async {
     switch (action) {
       case 'edit':
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('Görev düzenleme modu yakında aktif olacak.')));
+        final updated = await showModalBottomSheet<bool>(
+          context: context,
+          isScrollControlled: true,
+          builder: (_) => QuickCreateTaskSheet(initialTask: task),
+        );
+        if (updated == true && context.mounted) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(const SnackBar(content: Text('Görev güncellendi.')));
+        }
       case 'share':
+        final summary =
+            '${task.title} (${task.team.label} · ${task.priority.label}) - Son Tarih: ${DateUtilsX.fullDate(task.dueDate)}';
+        Clipboard.setData(ClipboardData(text: summary));
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text('"${task.title}" bağlantısı kopyalandı.')));
+          ..showSnackBar(SnackBar(content: Text('"${task.title}" panoya kopyalandı.')));
       case 'delete':
         await ref.read(tasksControllerProvider.notifier).deleteTask(task.id);
         if (context.mounted) {
@@ -119,7 +131,9 @@ class _TaskDetailBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
@@ -135,9 +149,9 @@ class _TaskDetailBody extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: colorScheme.surface,
               borderRadius: BorderRadius.circular(16.0),
-              border: Border.all(color: AppColors.divider),
+              border: Border.all(color: colorScheme.outlineVariant),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,14 +247,14 @@ class _TaskDetailBody extends ConsumerWidget {
                   valueWidget: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(LucideIcons.calendarDays, size: 16, color: AppColors.textBody),
+                      Icon(LucideIcons.calendarDays, size: 16, color: colorScheme.onSurfaceVariant),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           _formattedDueDate(task),
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textTitle,
+                            color: colorScheme.onSurface,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -292,7 +306,7 @@ class _TaskDetailBody extends ConsumerWidget {
                           task.assigneeName,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textTitle,
+                            color: colorScheme.onSurface,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -309,9 +323,9 @@ class _TaskDetailBody extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: colorScheme.surface,
               borderRadius: BorderRadius.circular(16.0),
-              border: Border.all(color: AppColors.divider),
+              border: Border.all(color: colorScheme.outlineVariant),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,7 +336,10 @@ class _TaskDetailBody extends ConsumerWidget {
                   task.description.isNotEmpty
                       ? task.description
                       : 'Bu görev için henüz bir açıklama eklenmemiş.',
-                  style: textTheme.bodyMedium?.copyWith(color: AppColors.textBody, height: 1.5),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    height: 1.5,
+                  ),
                 ),
               ],
             ),
@@ -330,130 +347,135 @@ class _TaskDetailBody extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
 
           // 3. Ekler (Attachments)
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16.0),
-              border: Border.all(color: AppColors.divider),
+          if (task.attachments.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              decoration: BoxDecoration(
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(16.0),
+                border: Border.all(color: colorScheme.outlineVariant),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Ekler (${task.attachments.length})', style: textTheme.titleMedium),
+                  const SizedBox(height: AppSpacing.md),
+                  Row(
+                    children: [
+                      for (var i = 0; i < task.attachments.length; i++) ...[
+                        if (i > 0) const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: _AttachmentCard(
+                            attachment: task.attachments[i],
+                            onDownload: () {
+                              ScaffoldMessenger.of(context)
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    content: Text('${task.attachments[i].fileName} açılıyor...'),
+                                  ),
+                                );
+                            },
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Ekler (${task.attachments.length})', style: textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  children: [
-                    for (var i = 0; i < task.attachments.length; i++) ...[
-                      if (i > 0) const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: _AttachmentCard(
-                          attachment: task.attachments[i],
-                          onDownload: () {
-                            ScaffoldMessenger.of(context)
-                              ..hideCurrentSnackBar()
-                              ..showSnackBar(
-                                SnackBar(
-                                  content: Text('${task.attachments[i].fileName} indiriliyor...'),
-                                ),
-                              );
-                          },
+            const SizedBox(height: AppSpacing.md),
+          ],
+
+          // 4. Alt Görevler (Subtasks Checklist)
+          if (task.subtasks.isNotEmpty)
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              decoration: BoxDecoration(
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(16.0),
+                border: Border.all(color: colorScheme.outlineVariant),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'Alt Görevler (${task.completedSubtasksCount}/${task.subtasks.length})',
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleMedium,
+                        ),
+                      ),
+                      Text(
+                        '%${task.subtaskProgressPercent}',
+                        style: textTheme.labelLarge?.copyWith(
+                          color: AppColors.textMuted,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-
-          // 4. Alt Görevler (Subtasks Checklist)
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16.0),
-              border: Border.all(color: AppColors.divider),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        'Alt Görevler (${task.completedSubtasksCount}/${task.subtasks.length})',
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.titleMedium,
-                      ),
-                    ),
-                    Text(
-                      '%${task.subtaskProgressPercent}',
-                      style: textTheme.labelLarge?.copyWith(
-                        color: AppColors.textMuted,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                TweenAnimationBuilder<double>(
-                  tween: Tween<double>(begin: 0, end: task.subtaskProgress),
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOutCubic,
-                  builder: (context, value, _) => LinearProgressIndicator(
-                    key: const Key('subtasks_progress_bar'),
-                    value: value,
-                    minHeight: 8,
-                    borderRadius: BorderRadius.circular(8),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                for (final sub in task.subtasks)
-                  InkWell(
-                    key: Key('subtask_tile_${sub.id}'),
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () => ref.read(tasksControllerProvider.notifier).toggleSubTask(
-                          taskId: task.id,
-                          subTaskId: sub.id,
-                        ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 26,
-                            height: 26,
-                            child: Checkbox(
-                              key: Key('subtask_checkbox_${sub.id}'),
-                              value: sub.isCompleted,
-                              onChanged: (_) =>
-                                  ref.read(tasksControllerProvider.notifier).toggleSubTask(
-                                        taskId: task.id,
-                                        subTaskId: sub.id,
-                                      ),
-                            ),
+                  const SizedBox(height: AppSpacing.sm),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: task.subtaskProgress),
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, _) => LinearProgressIndicator(
+                      key: const Key('subtasks_progress_bar'),
+                      value: value,
+                      minHeight: 8,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  for (final sub in task.subtasks)
+                    InkWell(
+                      key: Key('subtask_tile_${sub.id}'),
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => ref.read(tasksControllerProvider.notifier).toggleSubTask(
+                            taskId: task.id,
+                            subTaskId: sub.id,
                           ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Text(
-                              sub.title,
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: sub.isCompleted ? AppColors.textMuted : AppColors.textTitle,
-                                decoration: sub.isCompleted ? TextDecoration.lineThrough : null,
-                                fontWeight: FontWeight.w500,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 26,
+                              height: 26,
+                              child: Checkbox(
+                                key: Key('subtask_checkbox_${sub.id}'),
+                                value: sub.isCompleted,
+                                onChanged: (_) =>
+                                    ref.read(tasksControllerProvider.notifier).toggleSubTask(
+                                          taskId: task.id,
+                                          subTaskId: sub.id,
+                                        ),
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                sub.title,
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: sub.isCompleted
+                                      ? AppColors.textMuted
+                                      : colorScheme.onSurface,
+                                  decoration: sub.isCompleted ? TextDecoration.lineThrough : null,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -508,16 +530,17 @@ class _AttachmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
     final isFigma = attachment.isFigma;
     final iconColor = isFigma ? const Color(0xFF7C3AED) : AppColors.high;
     final iconBg = isFigma ? const Color(0xFFF3E8FF) : AppColors.highBg;
 
     return Material(
-      color: AppColors.background,
+      color: theme.scaffoldBackgroundColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.divider),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
       child: InkWell(
         key: Key('attachment_${attachment.id}'),
@@ -550,7 +573,7 @@ class _AttachmentCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.labelMedium?.copyWith(
-                        color: AppColors.textTitle,
+                        color: theme.colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

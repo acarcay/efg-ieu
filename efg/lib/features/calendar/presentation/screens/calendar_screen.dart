@@ -98,9 +98,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     AppSpacing.md,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(16.0),
-                    border: Border.all(color: AppColors.divider),
+                    border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                   ),
                   child: TableCalendar<CalendarEvent>(
                     locale: 'tr_TR',
@@ -130,17 +130,17 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       titleTextFormatter: (date, _) => _formatMonthYear(date),
                       titleTextStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textTitle,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
-                      leftChevronIcon: const Icon(
+                      leftChevronIcon: Icon(
                         LucideIcons.chevronLeft,
                         size: 20,
-                        color: AppColors.textBody,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                      rightChevronIcon: const Icon(
+                      rightChevronIcon: Icon(
                         LucideIcons.chevronRight,
                         size: 20,
-                        color: AppColors.textBody,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     daysOfWeekHeight: 28,
@@ -151,11 +151,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                             color: AppColors.textMuted.withValues(alpha: 0.45),
                           ),
                       defaultTextStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                            color: AppColors.textTitle,
+                            color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w500,
                           ),
                       weekendTextStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                            color: AppColors.textBody,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w500,
                           ),
                       selectedDecoration: const BoxDecoration(
@@ -248,9 +248,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(16.0),
-                    border: Border.all(color: AppColors.divider),
+                    border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                   ),
                   child: Column(
                     children: [
@@ -322,10 +322,11 @@ class _ViewModeToggleBar extends StatelessWidget {
       ),
     ];
 
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.divider,
+        color: colorScheme.outlineVariant,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -339,7 +340,7 @@ class _ViewModeToggleBar extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: activeMode == item.mode ? AppColors.surface : Colors.transparent,
+                  color: activeMode == item.mode ? colorScheme.surface : Colors.transparent,
                   borderRadius: BorderRadius.circular(7),
                 ),
                 child: Icon(
@@ -362,14 +363,16 @@ class _CalendarEventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16.0),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -391,7 +394,7 @@ class _CalendarEventCard extends StatelessWidget {
             child: Text(
               event.timeLabel,
               style: textTheme.labelMedium?.copyWith(
-                color: AppColors.textBody,
+                color: colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
             ),

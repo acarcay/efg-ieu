@@ -16,6 +16,7 @@ void main() {
 
     expect(find.text('Birlikte üret, birlikte geliştir.'), findsOneWidget);
     expect(find.text('Giriş Yap'), findsOneWidget);
+    expect(find.text('Kayıt Ol'), findsOneWidget);
     expect(find.text('Google ile giriş yap'), findsNothing);
     expect(find.text('Beni hatırla'), findsOneWidget);
     expect(find.text('Şifremi unuttum?'), findsOneWidget);
@@ -129,6 +130,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('E-postanı kontrol et'), findsOneWidget);
     expect(find.textContaining('acar.acay@ieu.edu.tr'), findsOneWidget);
+  });
+
+  testWidgets('register flow validates fields and signs in as member', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.byKey(const Key('login_register_link')));
+    await tester.pumpAndSettle();
+    expect(find.text('Hesap Oluştur'), findsOneWidget);
+
+    // Validation check
+    await tester.tap(find.byKey(const Key('register_submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ad soyad gerekli.'), findsOneWidget);
+    expect(find.text('E-posta adresi gerekli.'), findsOneWidget);
+
+    // Valid registration
+    await tester.enterText(find.byKey(const Key('register_full_name')), 'Deniz Kaya');
+    await tester.enterText(find.byKey(const Key('register_email')), 'deniz.kaya@std.ieu.edu.tr');
+    await tester.enterText(find.byKey(const Key('register_password')), 'secret123');
+    await tester.enterText(find.byKey(const Key('register_confirm_password')), 'secret123');
+    await tester.tap(find.byKey(const Key('register_submit')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  testWidgets('register flow shows email verification state when confirmation is required', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.byKey(const Key('login_register_link')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('register_full_name')), 'Sıla Yılmaz');
+    await tester.enterText(
+      find.byKey(const Key('register_email')),
+      MockAuthRepository.verificationEmail,
+    );
+    await tester.enterText(find.byKey(const Key('register_password')), 'secret123');
+    await tester.enterText(find.byKey(const Key('register_confirm_password')), 'secret123');
+    await tester.tap(find.byKey(const Key('register_submit')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('E-postanı doğrula'), findsOneWidget);
+    expect(find.textContaining(MockAuthRepository.verificationEmail), findsOneWidget);
   });
 }
 

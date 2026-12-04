@@ -115,3 +115,30 @@ class Announcement {
       };
 }
 
+/// A comment posted under a club [Announcement].
+@immutable
+class AnnouncementComment {
+  const AnnouncementComment({
+    required this.id,
+    required this.announcementId,
+    required this.authorName,
+    required this.content,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String announcementId;
+  final String authorName;
+  final String content;
+  final DateTime createdAt;
+
+  String get timeLabel {
+    final diff = DateTime.now().difference(createdAt);
+    if (diff.inMinutes < 1) return 'Şimdi';
+    if (diff.inMinutes < 60) return '${diff.inMinutes} dk önce';
+    if (diff.inHours < 24) return '${diff.inHours} saat önce';
+    if (diff.inDays < 7) return '${diff.inDays} gün önce';
+    return '${createdAt.day}.${createdAt.month}.${createdAt.year}';
+  }
+}
+
