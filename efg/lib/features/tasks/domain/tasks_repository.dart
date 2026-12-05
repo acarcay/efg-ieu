@@ -24,7 +24,10 @@ abstract interface class TasksRepository {
     required String assigneeName,
   });
 
-  Future<void> toggleTaskStatus({required String taskId, required bool isCompleted});
+  Future<void> toggleTaskStatus({
+    required String taskId,
+    required bool isCompleted,
+  });
 
   Future<void> toggleSubTask({
     required String taskId,

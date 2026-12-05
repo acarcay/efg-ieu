@@ -17,22 +17,26 @@ class QuickCreateTaskSheet extends ConsumerStatefulWidget {
   final TaskItem? initialTask;
 
   @override
-  ConsumerState<QuickCreateTaskSheet> createState() => _QuickCreateTaskSheetState();
+  ConsumerState<QuickCreateTaskSheet> createState() =>
+      _QuickCreateTaskSheetState();
 }
 
 class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _titleController =
-      TextEditingController(text: widget.initialTask?.title ?? '');
+  late final TextEditingController _titleController = TextEditingController(
+    text: widget.initialTask?.title ?? '',
+  );
   late final TextEditingController _descriptionController =
       TextEditingController(text: widget.initialTask?.description ?? '');
   late final TextEditingController _assigneeController = TextEditingController(
-    text: widget.initialTask?.assigneeName ??
+    text:
+        widget.initialTask?.assigneeName ??
         ref.read(authControllerProvider).user?.fullName ??
         '',
   );
 
-  late TeamCategory _team = widget.initialTask?.team ?? TeamCategory.socialMedia;
+  late TeamCategory _team =
+      widget.initialTask?.team ?? TeamCategory.socialMedia;
   late Priority _priority = widget.initialTask?.priority ?? Priority.medium;
   late DateTime _dueDate = widget.initialTask?.dueDate ?? DateTime.now();
   bool _submitting = false;
@@ -73,7 +77,9 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
     setState(() => _submitting = true);
     try {
       if (_isEditing) {
-        await ref.read(tasksControllerProvider.notifier).updateTask(
+        await ref
+            .read(tasksControllerProvider.notifier)
+            .updateTask(
               taskId: widget.initialTask!.id,
               title: _titleController.text,
               team: _team,
@@ -83,7 +89,9 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
               assigneeName: _assigneeController.text,
             );
       } else {
-        await ref.read(tasksControllerProvider.notifier).createTask(
+        await ref
+            .read(tasksControllerProvider.notifier)
+            .createTask(
               title: _titleController.text,
               team: _team,
               priority: _priority,
@@ -195,7 +203,12 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              Text('Öncelik', style: textTheme.labelLarge?.copyWith(color: colorScheme.onSurface)),
+              Text(
+                'Öncelik',
+                style: textTheme.labelLarge?.copyWith(
+                  color: colorScheme.onSurface,
+                ),
+              ),
               const SizedBox(height: AppSpacing.xs),
               Row(
                 children: [
@@ -205,14 +218,20 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
                       child: _PriorityChoiceChip(
                         priority: Priority.values[i],
                         selected: _priority == Priority.values[i],
-                        onTap: () => setState(() => _priority = Priority.values[i]),
+                        onTap: () =>
+                            setState(() => _priority = Priority.values[i]),
                       ),
                     ),
                   ],
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              Text('Son Tarih', style: textTheme.labelLarge?.copyWith(color: colorScheme.onSurface)),
+              Text(
+                'Son Tarih',
+                style: textTheme.labelLarge?.copyWith(
+                  color: colorScheme.onSurface,
+                ),
+              ),
               const SizedBox(height: AppSpacing.xs),
               InkWell(
                 key: const Key('create_task_date'),
@@ -229,7 +248,9 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
                         child: Text(
                           DateUtilsX.fullDate(_dueDate),
                           overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface),
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurface,
+                          ),
                         ),
                       ),
                       Text(
@@ -251,9 +272,14 @@ class _QuickCreateTaskSheetState extends ConsumerState<QuickCreateTaskSheet> {
                     ? const SizedBox(
                         width: 22,
                         height: 22,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2.5,
+                        ),
                       )
-                    : Text(_isEditing ? 'Değişiklikleri Kaydet' : 'Görev Oluştur'),
+                    : Text(
+                        _isEditing ? 'Değişiklikleri Kaydet' : 'Görev Oluştur',
+                      ),
               ),
             ],
           ),

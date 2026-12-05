@@ -18,17 +18,17 @@ class TeamCategoryIconBox extends StatelessWidget {
   final double size;
 
   static IconData iconFor(TeamCategory category) => switch (category) {
-        TeamCategory.socialMedia => LucideIcons.megaphone,
-        TeamCategory.events => LucideIcons.calendar,
-        TeamCategory.socialProjects => LucideIcons.globe,
-        TeamCategory.partnerships => LucideIcons.handshake,
-        TeamCategory.auditBoard => LucideIcons.shieldCheck,
-        TeamCategory.sponsorship => LucideIcons.heartHandshake,
-        TeamCategory.software => LucideIcons.codeXml,
-        TeamCategory.design => LucideIcons.palette,
-        TeamCategory.humanResources => LucideIcons.users,
-        TeamCategory.management => LucideIcons.briefcase,
-      };
+    TeamCategory.socialMedia => LucideIcons.megaphone,
+    TeamCategory.events => LucideIcons.calendar,
+    TeamCategory.socialProjects => LucideIcons.globe,
+    TeamCategory.partnerships => LucideIcons.handshake,
+    TeamCategory.auditBoard => LucideIcons.shieldCheck,
+    TeamCategory.sponsorship => LucideIcons.heartHandshake,
+    TeamCategory.software => LucideIcons.codeXml,
+    TeamCategory.design => LucideIcons.palette,
+    TeamCategory.humanResources => LucideIcons.users,
+    TeamCategory.management => LucideIcons.briefcase,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -162,9 +162,9 @@ class StackedMemberAvatars extends StatelessWidget {
           Text(
             '+$extra',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.textMuted,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: AppColors.textMuted,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ],
@@ -174,11 +174,7 @@ class StackedMemberAvatars extends StatelessWidget {
 
 /// Team Directory Card matching Screen 5.
 class TeamCard extends StatelessWidget {
-  const TeamCard({
-    super.key,
-    required this.team,
-    required this.onTap,
-  });
+  const TeamCard({super.key, required this.team, required this.onTap});
 
   final ClubTeam team;
   final VoidCallback onTap;
@@ -212,12 +208,16 @@ class TeamCard extends StatelessWidget {
                       team.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${team.memberCount} üye',
-                      style: textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.textMuted,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     StackedMemberAvatars(
@@ -256,7 +256,9 @@ class TeamMemberTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final initial = member.fullName.isNotEmpty ? member.fullName[0].toUpperCase() : 'Ü';
+    final initial = member.fullName.isNotEmpty
+        ? member.fullName[0].toUpperCase()
+        : 'Ü';
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
@@ -264,11 +266,15 @@ class TeamMemberTile extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 21,
-            backgroundColor: member.isLead ? AppColors.primaryLight : AppColors.divider,
+            backgroundColor: member.isLead
+                ? AppColors.primaryLight
+                : AppColors.divider,
             child: Text(
               initial,
               style: textTheme.titleSmall?.copyWith(
-                color: member.isLead ? AppColors.primaryDark : AppColors.textBody,
+                color: member.isLead
+                    ? AppColors.primaryDark
+                    : AppColors.textBody,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -282,7 +288,9 @@ class TeamMemberTile extends StatelessWidget {
                   member.fullName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Row(
@@ -290,12 +298,18 @@ class TeamMemberTile extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        member.isLead ? '👑 ${member.roleTitle}' : member.roleTitle,
+                        member.isLead
+                            ? '👑 ${member.roleTitle}'
+                            : member.roleTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodySmall?.copyWith(
-                          color: member.isLead ? AppColors.primary : AppColors.textMuted,
-                          fontWeight: member.isLead ? FontWeight.w600 : FontWeight.w500,
+                          color: member.isLead
+                              ? AppColors.primary
+                              : AppColors.textMuted,
+                          fontWeight: member.isLead
+                              ? FontWeight.w600
+                              : FontWeight.w500,
                         ),
                       ),
                     ),
@@ -307,12 +321,20 @@ class TeamMemberTile extends StatelessWidget {
           IconButton(
             key: Key('member_message_${member.id}'),
             tooltip: 'E-postayı kopyala',
-            icon: const Icon(LucideIcons.mail, size: 18, color: AppColors.textMuted),
+            icon: const Icon(
+              LucideIcons.mail,
+              size: 18,
+              color: AppColors.textMuted,
+            ),
             onPressed: onMessageTap,
           ),
           PopupMenuButton<String>(
             key: Key('member_menu_${member.id}'),
-            icon: const Icon(LucideIcons.ellipsis, size: 18, color: AppColors.textMuted),
+            icon: const Icon(
+              LucideIcons.ellipsis,
+              size: 18,
+              color: AppColors.textMuted,
+            ),
             tooltip: 'Üye işlemleri',
             onSelected: onMenuAction,
             itemBuilder: (context) => const [

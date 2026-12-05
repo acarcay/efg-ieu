@@ -17,7 +17,12 @@ class TaskDetailScreen extends ConsumerWidget {
 
   final String taskId;
 
-  Future<void> _onMenuAction(BuildContext context, WidgetRef ref, String action, TaskItem task) async {
+  Future<void> _onMenuAction(
+    BuildContext context,
+    WidgetRef ref,
+    String action,
+    TaskItem task,
+  ) async {
     switch (action) {
       case 'edit':
         final updated = await showModalBottomSheet<bool>(
@@ -36,7 +41,9 @@ class TaskDetailScreen extends ConsumerWidget {
         Clipboard.setData(ClipboardData(text: summary));
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text('"${task.title}" panoya kopyalandı.')));
+          ..showSnackBar(
+            SnackBar(content: Text('"${task.title}" panoya kopyalandı.')),
+          );
       case 'delete':
         await ref.read(tasksControllerProvider.notifier).deleteTask(task.id);
         if (context.mounted) {
@@ -67,14 +74,19 @@ class TaskDetailScreen extends ConsumerWidget {
               key: const Key('task_detail_menu'),
               icon: const Icon(LucideIcons.ellipsis),
               tooltip: 'Diğer işlemler',
-              onSelected: (value) => _onMenuAction(context, ref, value, taskAsync.value!),
+              onSelected: (value) =>
+                  _onMenuAction(context, ref, value, taskAsync.value!),
               itemBuilder: (context) => [
                 if (canManage)
                   const PopupMenuItem(
                     value: 'edit',
                     child: Row(
                       children: [
-                        Icon(LucideIcons.pencil, size: 18, color: AppColors.textBody),
+                        Icon(
+                          LucideIcons.pencil,
+                          size: 18,
+                          color: AppColors.textBody,
+                        ),
                         SizedBox(width: AppSpacing.sm),
                         Text('Düzenle'),
                       ],
@@ -84,7 +96,11 @@ class TaskDetailScreen extends ConsumerWidget {
                   value: 'share',
                   child: Row(
                     children: [
-                      Icon(LucideIcons.share2, size: 18, color: AppColors.textBody),
+                      Icon(
+                        LucideIcons.share2,
+                        size: 18,
+                        color: AppColors.textBody,
+                      ),
                       SizedBox(width: AppSpacing.sm),
                       Text('Paylaş'),
                     ],
@@ -96,7 +112,11 @@ class TaskDetailScreen extends ConsumerWidget {
                     value: 'delete',
                     child: Row(
                       children: [
-                        Icon(LucideIcons.trash2, size: 18, color: AppColors.high),
+                        Icon(
+                          LucideIcons.trash2,
+                          size: 18,
+                          color: AppColors.high,
+                        ),
                         SizedBox(width: AppSpacing.sm),
                         Text('Sil', style: TextStyle(color: AppColors.high)),
                       ],
@@ -167,8 +187,9 @@ class _TaskDetailBody extends ConsumerWidget {
                         child: Checkbox(
                           key: const Key('task_detail_checkbox'),
                           value: task.isCompleted,
-                          onChanged: (_) =>
-                              ref.read(tasksControllerProvider.notifier).toggleTask(task.id),
+                          onChanged: (_) => ref
+                              .read(tasksControllerProvider.notifier)
+                              .toggleTask(task.id),
                         ),
                       ),
                     ),
@@ -179,7 +200,9 @@ class _TaskDetailBody extends ConsumerWidget {
                         style: textTheme.titleLarge?.copyWith(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
-                          decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+                          decoration: task.isCompleted
+                              ? TextDecoration.lineThrough
+                              : null,
                         ),
                       ),
                     ),
@@ -193,15 +216,22 @@ class _TaskDetailBody extends ConsumerWidget {
                   icon: LucideIcons.circleDot,
                   label: 'Durum',
                   valueWidget: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: task.isCompleted ? AppColors.lowBg : AppColors.primaryLight,
+                      color: task.isCompleted
+                          ? AppColors.lowBg
+                          : AppColors.primaryLight,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       task.status.label,
                       style: textTheme.labelMedium?.copyWith(
-                        color: task.isCompleted ? AppColors.low : AppColors.primary,
+                        color: task.isCompleted
+                            ? AppColors.low
+                            : AppColors.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -212,7 +242,10 @@ class _TaskDetailBody extends ConsumerWidget {
                   icon: LucideIcons.flag,
                   label: 'Öncelik',
                   valueWidget: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: task.priority.color.background,
                       borderRadius: BorderRadius.circular(8),
@@ -247,7 +280,11 @@ class _TaskDetailBody extends ConsumerWidget {
                   valueWidget: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(LucideIcons.calendarDays, size: 16, color: colorScheme.onSurfaceVariant),
+                      Icon(
+                        LucideIcons.calendarDays,
+                        size: 16,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
@@ -267,7 +304,10 @@ class _TaskDetailBody extends ConsumerWidget {
                   icon: LucideIcons.users,
                   label: 'Takım',
                   valueWidget: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: task.team.color.background,
                       borderRadius: BorderRadius.circular(8),
@@ -292,7 +332,9 @@ class _TaskDetailBody extends ConsumerWidget {
                         radius: 13,
                         backgroundColor: AppColors.primaryLight,
                         child: Text(
-                          task.assigneeName.isNotEmpty ? task.assigneeName[0].toUpperCase() : 'A',
+                          task.assigneeName.isNotEmpty
+                              ? task.assigneeName[0].toUpperCase()
+                              : 'A',
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -358,7 +400,10 @@ class _TaskDetailBody extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Ekler (${task.attachments.length})', style: textTheme.titleMedium),
+                  Text(
+                    'Ekler (${task.attachments.length})',
+                    style: textTheme.titleMedium,
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   Row(
                     children: [
@@ -372,7 +417,9 @@ class _TaskDetailBody extends ConsumerWidget {
                                 ..hideCurrentSnackBar()
                                 ..showSnackBar(
                                   SnackBar(
-                                    content: Text('${task.attachments[i].fileName} açılıyor...'),
+                                    content: Text(
+                                      '${task.attachments[i].fileName} açılıyor...',
+                                    ),
                                   ),
                                 );
                             },
@@ -435,10 +482,9 @@ class _TaskDetailBody extends ConsumerWidget {
                     InkWell(
                       key: Key('subtask_tile_${sub.id}'),
                       borderRadius: BorderRadius.circular(10),
-                      onTap: () => ref.read(tasksControllerProvider.notifier).toggleSubTask(
-                            taskId: task.id,
-                            subTaskId: sub.id,
-                          ),
+                      onTap: () => ref
+                          .read(tasksControllerProvider.notifier)
+                          .toggleSubTask(taskId: task.id, subTaskId: sub.id),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Row(
@@ -449,11 +495,12 @@ class _TaskDetailBody extends ConsumerWidget {
                               child: Checkbox(
                                 key: Key('subtask_checkbox_${sub.id}'),
                                 value: sub.isCompleted,
-                                onChanged: (_) =>
-                                    ref.read(tasksControllerProvider.notifier).toggleSubTask(
-                                          taskId: task.id,
-                                          subTaskId: sub.id,
-                                        ),
+                                onChanged: (_) => ref
+                                    .read(tasksControllerProvider.notifier)
+                                    .toggleSubTask(
+                                      taskId: task.id,
+                                      subTaskId: sub.id,
+                                    ),
                               ),
                             ),
                             const SizedBox(width: AppSpacing.sm),
@@ -464,7 +511,9 @@ class _TaskDetailBody extends ConsumerWidget {
                                   color: sub.isCompleted
                                       ? AppColors.textMuted
                                       : colorScheme.onSurface,
-                                  decoration: sub.isCompleted ? TextDecoration.lineThrough : null,
+                                  decoration: sub.isCompleted
+                                      ? TextDecoration.lineThrough
+                                      : null,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -509,10 +558,7 @@ class _MetadataRow extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: valueWidget,
-          ),
+          child: Align(alignment: Alignment.centerLeft, child: valueWidget),
         ),
       ],
     );
@@ -520,10 +566,7 @@ class _MetadataRow extends StatelessWidget {
 }
 
 class _AttachmentCard extends StatelessWidget {
-  const _AttachmentCard({
-    required this.attachment,
-    required this.onDownload,
-  });
+  const _AttachmentCard({required this.attachment, required this.onDownload});
 
   final TaskAttachment attachment;
   final VoidCallback onDownload;
@@ -582,13 +625,19 @@ class _AttachmentCard extends StatelessWidget {
                       attachment.fileSizeLabel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.labelSmall?.copyWith(color: AppColors.textMuted),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: AppColors.textMuted,
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 4),
-              const Icon(LucideIcons.download, size: 15, color: AppColors.textMuted),
+              const Icon(
+                LucideIcons.download,
+                size: 15,
+                color: AppColors.textMuted,
+              ),
             ],
           ),
         ),

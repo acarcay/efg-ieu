@@ -101,13 +101,14 @@ class SupabaseTeamsRepository implements TeamsRepository {
   }
 
   static ClubTeam _mapRowToTeam(Map<String, dynamic> row) {
-    final memberRows = (row['team_members'] as List<dynamic>? ?? const [])
-        .cast<Map<String, dynamic>>()
-      ..sort(
-        (a, b) => ((a['sort_order'] as int?) ?? 0).compareTo(
-          (b['sort_order'] as int?) ?? 0,
-        ),
-      );
+    final memberRows =
+        (row['team_members'] as List<dynamic>? ?? const [])
+            .cast<Map<String, dynamic>>()
+          ..sort(
+            (a, b) => ((a['sort_order'] as int?) ?? 0).compareTo(
+              (b['sort_order'] as int?) ?? 0,
+            ),
+          );
 
     return ClubTeam(
       id: row['id'] as String,

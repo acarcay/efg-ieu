@@ -91,7 +91,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     filled: false,
                     contentPadding: EdgeInsets.zero,
                   ),
-                  onChanged: (value) => ref.read(taskSearchQueryProvider.notifier).update(value),
+                  onChanged: (value) =>
+                      ref.read(taskSearchQueryProvider.notifier).update(value),
                 )
               : const Align(
                   alignment: Alignment.centerLeft,
@@ -121,7 +122,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           SizedBox(
             height: 48,
             child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 6),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: 6,
+              ),
               scrollDirection: Axis.horizontal,
               itemCount: _filters.length,
               separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
@@ -134,7 +138,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   key: Key('filter_pill_${filter.name}'),
                   label: '${filter.label} ($count)',
                   selected: selected,
-                  onTap: () => ref.read(selectedTaskFilterProvider.notifier).select(filter),
+                  onTap: () => ref
+                      .read(selectedTaskFilterProvider.notifier)
+                      .select(filter),
                 );
               },
             ),
@@ -147,14 +153,19 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               error: (error, _) => TasksEmptyState(
                 title: 'Görevler yüklenemedi',
                 subtitle: error.toString(),
-                onResetFilter: () => ref.read(tasksControllerProvider.notifier).refresh(),
+                onResetFilter: () =>
+                    ref.read(tasksControllerProvider.notifier).refresh(),
               ),
               data: (sections) {
                 if (sections.isEmpty) {
                   return TasksEmptyState(
-                    onResetFilter: activeFilter != TaskFilter.all || _searchController.text.isNotEmpty
+                    onResetFilter:
+                        activeFilter != TaskFilter.all ||
+                            _searchController.text.isNotEmpty
                         ? () {
-                            ref.read(selectedTaskFilterProvider.notifier).select(TaskFilter.all);
+                            ref
+                                .read(selectedTaskFilterProvider.notifier)
+                                .select(TaskFilter.all);
                             if (_isSearching) _toggleSearch();
                           }
                         : null,
@@ -163,7 +174,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
                 return RefreshIndicator(
                   color: AppColors.primary,
-                  onRefresh: () => ref.read(tasksControllerProvider.notifier).refresh(),
+                  onRefresh: () =>
+                      ref.read(tasksControllerProvider.notifier).refresh(),
                   child: ListView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(
@@ -180,7 +192,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                           : Theme.of(context).colorScheme.onSurface;
 
                       return Padding(
-                        padding: EdgeInsets.only(top: sectionIndex == 0 ? 0 : AppSpacing.lg),
+                        padding: EdgeInsets.only(
+                          top: sectionIndex == 0 ? 0 : AppSpacing.lg,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -191,18 +205,25 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                 vertical: AppSpacing.sm,
                               ),
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     section.title,
-                                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
                                           color: headerColor,
                                           fontWeight: FontWeight.w700,
                                         ),
                                   ),
                                   Text(
                                     '${section.tasks.length}',
-                                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(
                                           color: headerColor,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -224,20 +245,28 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                 },
                                 background: Container(
                                   alignment: Alignment.centerLeft,
-                                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.lg,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: AppColors.low,
                                     borderRadius: AppRadius.card,
                                   ),
                                   child: Row(
                                     children: [
-                                      const Icon(LucideIcons.circleCheck, color: Colors.white),
+                                      const Icon(
+                                        LucideIcons.circleCheck,
+                                        color: Colors.white,
+                                      ),
                                       const SizedBox(width: AppSpacing.sm),
                                       Text(
-                                        section.tasks[i].isCompleted ? 'Geri Al' : 'Tamamlandı',
-                                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                              color: Colors.white,
-                                            ),
+                                        section.tasks[i].isCompleted
+                                            ? 'Geri Al'
+                                            : 'Tamamlandı',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleSmall
+                                            ?.copyWith(color: Colors.white),
                                       ),
                                     ],
                                   ),
@@ -252,7 +281,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                         .toggleTask(section.tasks[i].id);
                                   },
                                   onTap: () => context.push(
-                                    AppRoutes.taskDetailPath(section.tasks[i].id),
+                                    AppRoutes.taskDetailPath(
+                                      section.tasks[i].id,
+                                    ),
                                   ),
                                 ),
                               ),

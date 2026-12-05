@@ -75,7 +75,8 @@ class TeamsScreen extends ConsumerWidget {
                   child: TeamCard(
                     key: Key('team_card_${team.id}'),
                     team: team,
-                    onTap: () => context.push(AppRoutes.teamDetailPath(team.id)),
+                    onTap: () =>
+                        context.push(AppRoutes.teamDetailPath(team.id)),
                   ),
                 ),
               );
@@ -112,7 +113,9 @@ class _CreateTeamSheetState extends ConsumerState<_CreateTeamSheet> {
     if (!_formKey.currentState!.validate() || _submitting) return;
     setState(() => _submitting = true);
     try {
-      await ref.read(teamsControllerProvider.notifier).createTeam(
+      await ref
+          .read(teamsControllerProvider.notifier)
+          .createTeam(
             name: _nameController.text,
             category: _category,
             description: _descController.text,
@@ -152,8 +155,9 @@ class _CreateTeamSheetState extends ConsumerState<_CreateTeamSheet> {
                   hintText: 'Örn. Ar-Ge & İnovasyon',
                   prefixIcon: Icon(LucideIcons.users, size: 20),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Takım adı gerekli.' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Takım adı gerekli.'
+                    : null,
               ),
               const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<TeamCategory>(
